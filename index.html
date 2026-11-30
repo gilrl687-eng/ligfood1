@@ -16,4 +16,17 @@
 <section class="panel"><h2>Painel de demonstração</h2><p>Área administrativa local para testar promoções e taxa. Não é protegida para uso real.</p><label>Taxa por km (R$)</label><input id="perKm" type="number" value="2" step=".5"><label>Taxa mínima (R$)</label><input id="minimum" type="number" value="5" step=".5"><label>Distância estimada em km (teste)</label><input id="distance" type="number" value="3" step=".5"><label>Desconto para restaurante selecionado (R$)</label><select id="promoRestaurant"></select><input id="discount" type="number" value="5" step=".5"><button id="saveSettings">Salvar configurações</button><button id="export">Exportar pedidos de teste (JSON)</button></section>
 </main><footer>LIGFOOD • Marketplace de delivery</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+  <section id="login-area">
+  <h2>Entrar no LIGFOOD</h2>
+
+  <input id="email" type="email" placeholder="Seu e-mail">
+
+  <input id="senha" type="password" placeholder="Sua senha">
+
+  <button onclick="entrarLigfood()">Entrar</button>
+
+  <button onclick="cadastrarLigfood()">Criar minha conta</button>
+
+  <p id="login-mensagem"></p>
+  </section>
 </body></html>
