@@ -85,7 +85,6 @@ async function cadastrarLigfood() {
   }
 }
 
-window.entrarLigfood = entrarLigfood;
 
 async function entrarLigfood() {
   const email = document.getElementById("email").value.trim();
