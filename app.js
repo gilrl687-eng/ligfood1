@@ -49,32 +49,41 @@ const translations={pt:"Peça fácil. Receba rápido.",en:"Order easily. Get it 
 $("lang").onchange=()=>{$("welcome").textContent=translations[$("lang").value]};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-
 async function cadastrarLigfood() {
   const email = document.getElementById("email").value.trim();
   const senha = document.getElementById("senha").value;
   const mensagem = document.getElementById("login-mensagem");
 
-  if (!email || !senha) {
-    mensagem.textContent = "Digite seu e-mail e sua senha.";
-    return;
+  try {
+    mensagem.textContent = "Iniciando cadastro...";
+
+    if (!email || !senha) {
+      mensagem.textContent = "Digite seu e-mail e sua senha.";
+      return;
+    }
+
+    if (!window.supabase || !db) {
+      mensagem.textContent = "Erro: conexão Supabase não carregada.";
+      return;
+    }
+
+    const { data, error } = await db.auth.signUp({
+      email: email,
+      password: senha
+    });
+
+    if (error) {
+      mensagem.textContent = "Erro Supabase: " + error.message;
+      return;
+    }
+
+    mensagem.textContent =
+      "Cadastro enviado! Confira seu e-mail para confirmar.";
+  } catch (erro) {
+    mensagem.textContent = "Erro JavaScript: " + erro.message;
   }
-
-  mensagem.textContent = "Realizando cadastro...";
-
-  const { data, error } = await db.auth.signUp({
-    email: email,
-    password: senha
-  });
-
-  if (error) {
-    mensagem.textContent = "Erro: " + error.message;
-    return;
-  }
-
-  mensagem.textContent =
-    "Cadastro realizado! Confira seu e-mail para confirmar a conta.";
 }
+
 
 
 async function entrarLigfood() {
