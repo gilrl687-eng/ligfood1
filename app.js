@@ -6,6 +6,15 @@ const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+db.from("restaurants")
+  .select("*")
+  .then(({ data, error }) => {
+    if (error) {
+      console.error("Erro Supabase:", error.message);
+    } else {
+      console.log("LIGFOOD conectado!", data);
+    }
+  });
 const seed=[
 {id:1,name:"Sabor de Casa",cat:"Marmita",emoji:"🍱",desc:"Comida caseira feita na hora",open:true,products:[{id:11,name:"Marmita de frango",price:22.9,desc:"Arroz, feijão, frango e salada"},{id:12,name:"Marmita de carne",price:25.9,desc:"Arroz, feijão, carne e salada"}]},
 {id:2,name:"Bonsucesso Burger",cat:"Lanches",emoji:"🍔",desc:"Hambúrgueres e combos",open:true,products:[{id:21,name:"X-Burger",price:19.9,desc:"Hambúrguer, queijo e molho"},{id:22,name:"Combo Burger",price:29.9,desc:"Burger + batata + bebida"}]},
