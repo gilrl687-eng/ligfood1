@@ -84,7 +84,7 @@ async function cadastrarLigfood() {
     mensagem.textContent = "Erro JavaScript: " + erro.message;
   }
 }
-
+window.cadastrarLigfood = cadastrarLigfood;
 
 async function entrarLigfood() {
   const email = document.getElementById("email").value.trim();
