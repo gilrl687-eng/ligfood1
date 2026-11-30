@@ -89,24 +89,7 @@ window.entrarLigfood = entrarLigfood;
 
 
 async function entrarLigfood() {
-  const email = document.getElementById("email").value;
-  const senha = document.getElementById("senha").value;
-  const mensagem = document.getElementById("login-mensagem");
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: email,
-    password: senha
-  });
-
-  if (error) {
-    mensagem.textContent = error.message;
-    return;
-  }
-
-  mensagem.textContent = "Login realizado com sucesso!";
-}
-console.log("LIGFOOD APP.JS CARREGOU");
-
+  async function recuperarSenhaLigfood() {
   const email = document.getElementById("email").value.trim();
   const mensagem = document.getElementById("login-mensagem");
 
@@ -115,13 +98,20 @@ console.log("LIGFOOD APP.JS CARREGOU");
     return;
   }
 
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://gilrl687-eng.github.io/ligfood1/"
-  });
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://gilrl687-eng.github.io/ligfood1/"
+    });
 
-  mensagem.textContent = error
-    ? "Erro: " + error.message
-    : "Enviamos um link para seu e-mail!";
+    if (error) {
+      mensagem.textContent = "Erro: " + error.message;
+      return;
+    }
+
+    mensagem.textContent = "Enviamos um link para seu e-mail!";
+  } catch (erro) {
+    mensagem.textContent = "Erro: " + erro.message;
+  }
 }
 
 window.recuperarSenhaLigfood = recuperarSenhaLigfood;
