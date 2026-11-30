@@ -48,4 +48,42 @@ $("export").onclick=()=>{let blob=new Blob([JSON.stringify(JSON.parse(localStora
 const translations={pt:"Peça fácil. Receba rápido.",en:"Order easily. Get it fast.",es:"Pide fácil. Recibe rápido.",fr:"Commandez facilement. Recevez rapidement.",it:"Ordina facilmente. Ricevi velocemente."};
 $("lang").onchange=()=>{$("welcome").textContent=translations[$("lang").value]};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-loadSettings();renderRestaurants();renderCart();
+loadSettings();renderRestaurants();renderCart()
+
+
+
+async function cadastrarLigfood() {
+  const email = document.getElementById("email").value;
+  const senha = document.getElementById("senha").value;
+  const mensagem = document.getElementById("login-mensagem");
+
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: senha
+  });
+
+  if (error) {
+    mensagem.textContent = error.message;
+    return;
+  }
+
+  mensagem.textContent = "Cadastro realizado! Confira seu e-mail para confirmar a conta.";
+}
+
+async function entrarLigfood() {
+  const email = document.getElementById("email").value;
+  const senha = document.getElementById("senha").value;
+  const mensagem = document.getElementById("login-mensagem");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: email,
+    password: senha
+  });
+
+  if (error) {
+    mensagem.textContent = error.message;
+    return;
+  }
+
+  mensagem.textContent = "Login realizado com sucesso!";
+}
