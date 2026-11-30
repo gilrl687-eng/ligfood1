@@ -50,7 +50,6 @@ $("lang").onchange=()=>{$("welcome").textContent=translations[$("lang").value]};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 
-
 async function cadastrarLigfood() {
   const email = document.getElementById("email").value.trim();
   const senha = document.getElementById("senha").value;
