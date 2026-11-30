@@ -107,7 +107,6 @@ async function entrarLigfood() {
 }
 console.log("LIGFOOD APP.JS CARREGOU");
 
-async function recuperarSenhaLigfood() {
   const email = document.getElementById("email").value.trim();
   const mensagem = document.getElementById("login-mensagem");
 
