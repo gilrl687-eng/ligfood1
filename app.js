@@ -106,3 +106,23 @@ async function entrarLigfood() {
   mensagem.textContent = "Login realizado com sucesso!";
 }
 console.log("LIGFOOD APP.JS CARREGOU");
+
+async function recuperarSenhaLigfood() {
+  const email = document.getElementById("email").value.trim();
+  const mensagem = document.getElementById("login-mensagem");
+
+  if (!email) {
+    mensagem.textContent = "Digite seu e-mail primeiro.";
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://gilrl687-eng.github.io/ligfood1/"
+  });
+
+  mensagem.textContent = error
+    ? "Erro: " + error.message
+    : "Enviamos um link para seu e-mail!";
+}
+
+window.recuperarSenhaLigfood = recuperarSenhaLigfood;
