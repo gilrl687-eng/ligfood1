@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm"
-
+window.ligfoodTeste = "LIGFOOD_SUPABASE_TESTE";
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
