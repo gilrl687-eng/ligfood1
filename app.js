@@ -16,7 +16,47 @@ db.from("restaurants")
       console.log("LIGFOOD conectado!", data);
     }
   });
-const seed=[
+
+
+let seed = [];
+
+async function carregarLigfood() {
+  const { data: restaurantes, error: erroRestaurantes } =
+    await db.from("restaurants").select("*");
+
+  if (erroRestaurantes) {
+    console.error("Erro ao carregar restaurantes:", erroRestaurantes.message);
+    return;
+  }
+
+  const { data: produtos, error: erroProdutos } =
+    await db.from("products").select("*");
+
+  if (erroProdutos) {
+    console.error("Erro ao carregar produtos:", erroProdutos.message);
+    return;
+  }
+
+  seed = restaurantes.map(restaurante => ({
+    id: restaurante.id,
+    name: restaurante.name,
+    products: produtos
+      .filter(produto => produto.restaurant_id === restaurante.id)
+      .map(produto => ({
+        id: produto.id,
+        name: produto.name,
+        price: Number(produto.price)
+      }))
+  }));
+
+  console.log("LIGFOOD carregado:", seed);
+}
+
+carregarLigfood();
+
+
+
+
 {id:1,name:"Sabor de Casa",cat:"Marmita",emoji:"🍱",desc:"Comida caseira feita na hora",open:true,products:[{id:11,name:"Marmita de frango",price:22.9,desc:"Arroz, feijão, frango e salada"},{id:12,name:"Marmita de carne",price:25.9,desc:"Arroz, feijão, carne e salada"}]},
 {id:2,name:"Bonsucesso Burger",cat:"Lanches",emoji:"🍔",desc:"Hambúrgueres e combos",open:true,products:[{id:21,name:"X-Burger",price:19.9,desc:"Hambúrguer, queijo e molho"},{id:22,name:"Combo Burger",price:29.9,desc:"Burger + batata + bebida"}]},
 {id:3,name:"Pizza da Praça",cat:"Pizza",emoji:"🍕",desc:"Pizzas salgadas e doces",open:true,products:[{id:31,name:"Pizza mussarela",price:39.9,desc:"Grande, 8 pedaços"},{id:32,name:"Pizza calabresa",price:42.9,desc:"Grande, 8 pedaços"}]},
