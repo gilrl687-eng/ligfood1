@@ -94,3 +94,4 @@ async function entrarLigfood() {
 
   mensagem.textContent = "Login realizado com sucesso!";
 }
+console.log("LIGFOOD APP.JS CARREGOU");
