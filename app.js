@@ -48,8 +48,7 @@ $("export").onclick=()=>{let blob=new Blob([JSON.stringify(JSON.parse(localStora
 const translations={pt:"Peça fácil. Receba rápido.",en:"Order easily. Get it fast.",es:"Pide fácil. Recibe rápido.",fr:"Commandez facilement. Recevez rapidement.",it:"Ordina facilmente. Ricevi velocemente."};
 $("lang").onchange=()=>{$("welcome").textContent=translations[$("lang").value]};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-loadSettings();renderRestaurants();renderCart()
-
+loadSettings();renderRestaurants();renderCart();
 
 
 async function cadastrarLigfood() {
