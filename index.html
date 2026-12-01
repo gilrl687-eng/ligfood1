@@ -252,6 +252,73 @@ LIGFOOD — TELEFONE DO CLIENTE
   <!-- BLOCO 6 — RODAPÉ -->
   <!-- ====================================== -->
 
+
+// ============================================
+// LIGFOOD — BLOCO 6A
+// FUNÇÃO: PAINEL MASTER DE PEDIDOS
+// ============================================
+
+<section id="admin-panel" class="panel hidden">
+
+  <h2>🍔 Painel Master LIGFOOD</h2>
+
+  <p>Controle dos pedidos recebidos.</p>
+
+  <!-- RESUMO DOS PEDIDOS -->
+  <div class="admin-summary">
+
+    <div class="admin-card">
+      <h3>Pedidos recebidos</h3>
+      <strong id="admin-total">0</strong>
+    </div>
+
+    <div class="admin-card">
+      <h3>Pendentes</h3>
+      <strong id="admin-pending">0</strong>
+    </div>
+
+    <div class="admin-card">
+      <h3>Em preparo</h3>
+      <strong id="admin-preparing">0</strong>
+    </div>
+
+    <div class="admin-card">
+      <h3>Entregues</h3>
+      <strong id="admin-delivered">0</strong>
+    </div>
+
+  </div>
+
+  <!-- FILTRO DE PEDIDOS -->
+  <label for="admin-filter">
+    Filtrar pedidos
+  </label>
+
+  <select id="admin-filter">
+    <option value="all">Todos os pedidos</option>
+    <option value="pending">Pendentes</option>
+    <option value="preparing">Em preparo</option>
+    <option value="out_for_delivery">A caminho</option>
+    <option value="delivered">Entregues</option>
+  </select>
+
+  <!-- BOTÃO PARA ATUALIZAR -->
+  <button id="admin-refresh">
+    🔄 Atualizar pedidos
+  </button>
+
+  <!-- LISTA DOS PEDIDOS -->
+  <div id="admin-orders">
+
+    <p>Nenhum pedido carregado ainda.</p>
+
+  </div>
+
+</section>
+
+<!-- FIM — PAINEL MASTER DE PEDIDOS -->
+
+  
   <footer>
     LIGFOOD • Marketplace de delivery
   </footer>
