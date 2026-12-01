@@ -741,3 +741,27 @@ console.log("LIGFOOD APP.JS CARREGOU");
 // ============================================
 // FIM DO BLOCO 16
 // ============================================
+
+
+// ============================================
+// TESTE — IDENTIFICAR CAMPOS AUSENTES NO HTML
+// ============================================
+
+[
+  "delivery_address",
+  "payment",
+  "notes",
+  "perKm",
+  "minimum",
+  "distance",
+  "discount",
+  "promoRestaurant",
+  "cart",
+  "totals"
+].forEach(id => {
+  console.log("CAMPO", id, ":", document.getElementById(id));
+});
+
+// ============================================
+// FIM DO TESTE
+// ============================================
