@@ -57,11 +57,7 @@ carregarLigfood();
 
 
 
-{id:1,name:"Sabor de Casa",cat:"Marmita",emoji:"🍱",desc:"Comida caseira feita na hora",open:true,products:[{id:11,name:"Marmita de frango",price:22.9,desc:"Arroz, feijão, frango e salada"},{id:12,name:"Marmita de carne",price:25.9,desc:"Arroz, feijão, carne e salada"}]},
-{id:2,name:"Bonsucesso Burger",cat:"Lanches",emoji:"🍔",desc:"Hambúrgueres e combos",open:true,products:[{id:21,name:"X-Burger",price:19.9,desc:"Hambúrguer, queijo e molho"},{id:22,name:"Combo Burger",price:29.9,desc:"Burger + batata + bebida"}]},
-{id:3,name:"Pizza da Praça",cat:"Pizza",emoji:"🍕",desc:"Pizzas salgadas e doces",open:true,products:[{id:31,name:"Pizza mussarela",price:39.9,desc:"Grande, 8 pedaços"},{id:32,name:"Pizza calabresa",price:42.9,desc:"Grande, 8 pedaços"}]},
-{id:4,name:"Bebidas Express",cat:"Bebidas",emoji:"🥤",desc:"Bebidas geladas",open:true,products:[{id:41,name:"Refrigerante 2L",price:11.9,desc:"Escolha a marca disponível"},{id:42,name:"Água 500ml",price:3.5,desc:"Sem gás"}]}
-];
+{
 let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
 let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
 let settings=JSON.parse(localStorage.lfSettings||'{"perKm":2,"minimum":5,"distance":3,"promoRestaurant":1,"discount":5}');
