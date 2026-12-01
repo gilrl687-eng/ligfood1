@@ -708,6 +708,233 @@ window.recuperarSenhaLigfood = recuperarSenhaLigfood;
 // FIM DO BLOCO 15
 // ============================================
 
+// ============================================
+// LIGFOOD — BLOCO 15A
+// FUNÇÃO: PAINEL MASTER DE PEDIDOS
+// ============================================
+
+// COLOQUE AQUI O E-MAIL DA SUA CONTA ADMINISTRADORA
+const ADMIN_EMAIL = "SEU_EMAIL_ADMIN@EXEMPLO.COM";
+
+// STATUS E NOMES PARA EXIBIR NO PAINEL
+const statusNomes = {
+  pending: "Pendente",
+  preparing: "Em preparo",
+  out_for_delivery: "A caminho",
+  delivered: "Entregue",
+  cancelled: "Cancelado"
+};
+
+// PROTEGER TEXTO INSERIDO NA TELA
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[caractere]));
+}
+
+// VERIFICAR SE O USUÁRIO É ADMINISTRADOR
+async function verificarAdminLigfood() {
+
+  const { data, error } = await db.auth.getUser();
+
+  if (error || !data.user) {
+    $("admin-panel").classList.add("hidden");
+    return;
+  }
+
+  const email = (data.user.email || "").toLowerCase();
+
+  if (email === ADMIN_EMAIL.toLowerCase()) {
+    $("admin-panel").classList.remove("hidden");
+    carregarPedidosAdmin();
+  } else {
+    $("admin-panel").classList.add("hidden");
+  }
+}
+
+// CARREGAR PEDIDOS DO SUPABASE
+async function carregarPedidosAdmin() {
+
+  const lista = $("admin-orders");
+
+  lista.innerHTML = "<p>Carregando pedidos...</p>";
+
+  const { data: pedidos, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erro ao carregar pedidos:", error.message);
+
+    lista.innerHTML =
+      "<p>Erro ao carregar pedidos: " +
+      escaparHTML(error.message) +
+      "</p>";
+
+    return;
+  }
+
+  const todos = pedidos || [];
+
+  // ATUALIZAR CONTADORES
+  $("admin-total").textContent = todos.length;
+
+  $("admin-pending").textContent =
+    todos.filter(p => p.status === "pending").length;
+
+  $("admin-preparing").textContent =
+    todos.filter(p => p.status === "preparing").length;
+
+  $("admin-delivered").textContent =
+    todos.filter(p => p.status === "delivered").length;
+
+  // APLICAR FILTRO
+  const filtro = $("admin-filter").value;
+
+  const filtrados = filtro === "all"
+    ? todos
+    : todos.filter(p => p.status === filtro);
+
+  if (!filtrados.length) {
+    lista.innerHTML = "<p>Nenhum pedido encontrado.</p>";
+    return;
+  }
+
+  // MOSTRAR PEDIDOS
+  lista.innerHTML = filtrados.map(pedido => {
+
+    const itens = Array.isArray(pedido.items)
+      ? pedido.items
+      : [];
+
+    const produtosHTML = itens.map(item => `
+      <li>
+        ${escaparHTML(item.name)}
+        × ${Number(item.qty || 1)}
+        — ${money(Number(item.price || 0) * Number(item.qty || 1))}
+      </li>
+    `).join("");
+
+    const statusAtual = statusNomes[pedido.status]
+      ? pedido.status
+      : "pending";
+
+    return `
+      <article class="admin-card">
+
+        <h3>
+          Pedido ${escaparHTML(pedido.order_number || pedido.id)}
+        </h3>
+
+        <p>
+          <strong>Cliente:</strong>
+          ${escaparHTML(pedido.customer_name)}
+        </p>
+
+        <p>
+          <strong>Telefone:</strong>
+          ${escaparHTML(pedido.customer_phone)}
+        </p>
+
+        <p>
+          <strong>Endereço:</strong>
+          ${escaparHTML(pedido.delivery_address)}
+        </p>
+
+        <p><strong>Produtos:</strong></p>
+
+        <ul>
+          ${produtosHTML || "<li>Itens não encontrados</li>"}
+        </ul>
+
+        <p>
+          <strong>Pagamento:</strong>
+          ${escaparHTML(pedido.payment)}
+        </p>
+
+        <p>
+          <strong>Observações:</strong>
+          ${escaparHTML(pedido.notes || "Nenhuma")}
+        </p>
+
+        <p>
+          <strong>Total:</strong>
+          ${money(Number(pedido.total || 0))}
+        </p>
+
+        <label>Status do pedido</label>
+
+        <select
+          onchange="alterarStatusPedido('${escaparHTML(pedido.id)}', this.value)"
+        >
+          ${Object.entries(statusNomes).map(([valor, nome]) => `
+            <option
+              value="${valor}"
+              ${statusAtual === valor ? "selected" : ""}
+            >
+              ${nome}
+            </option>
+          `).join("")}
+        </select>
+
+      </article>
+    `;
+  }).join("");
+}
+
+// ALTERAR STATUS DO PEDIDO
+async function alterarStatusPedido(id, novoStatus) {
+
+  if (!statusNomes[novoStatus]) {
+    return alert("Status inválido.");
+  }
+
+  const confirmar = confirm(
+    "Deseja alterar o status para: " +
+    statusNomes[novoStatus] +
+    "?"
+  );
+
+  if (!confirmar) {
+    carregarPedidosAdmin();
+    return;
+  }
+
+  const { error } = await db
+    .from("orders")
+    .update({ status: novoStatus })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao atualizar status:", error.message);
+
+    alert("Não foi possível atualizar o pedido: " + error.message);
+    return;
+  }
+
+  alert("Status atualizado com sucesso!");
+
+  carregarPedidosAdmin();
+}
+
+// BOTÃO ATUALIZAR PEDIDOS
+$("admin-refresh").onclick = carregarPedidosAdmin;
+
+// FILTRO DE PEDIDOS
+$("admin-filter").onchange = carregarPedidosAdmin;
+
+// DISPONIBILIZAR FUNÇÃO PARA OS BOTÕES
+window.alterarStatusPedido = alterarStatusPedido;
+
+// ============================================
+// FIM DO BLOCO 15A
+// ============================================
+
 
 // ============================================
 // BLOCO 16 — INICIALIZAR APLICATIVO
