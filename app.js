@@ -67,6 +67,25 @@ async function carregarLigfood() {
 
   console.log("LIGFOOD carregado:", seed);
 
+  
+// ============================================
+// LIGFOOD - BLOCO 2.1
+// FUNÇÃO: ATUALIZAR A LISTA DE RESTAURANTES
+// Atualiza a tela depois de buscar os dados
+// ============================================
+
+restaurants = seed;
+
+// Salvar os dados carregados no aparelho
+localStorage.lfRestaurants = JSON.stringify(seed);
+
+// Atualizar a lista na tela
+renderRestaurants();
+
+// ============================================
+// FIM DO BLOCO 2.1
+// ============================================
+
   return seed;
 }
 
