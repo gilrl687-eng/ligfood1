@@ -92,7 +92,7 @@ seed = restaurantes.map(restaurante => ({
   // Produtos vinculados ao restaurante
   products: produtos
     .filter(produto => produto.restaurant_id === restaurante.id)
-    .// INÍCIO — DADOS DO PRODUTO
+    // INÍCIO — DADOS DO PRODUTO
 .map(produto => ({
   id: produto.id,
   name: produto.name,
