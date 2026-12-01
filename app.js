@@ -401,7 +401,7 @@ $("checkout").onclick = async () => {
     delivery_fee: order.deliveryFee,
     total: order.total,
     payment: order.payment,
-    change_for: order.change,
+    
     notes: order.notes,
     status: "Recebido"
   }]);
