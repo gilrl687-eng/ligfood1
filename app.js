@@ -678,6 +678,10 @@ async function entrarLigfood() {
 
 window.entrarLigfood = entrarLigfood;
 
+
+// TESTE — VERIFICAR SE LOGIN FOI CARREGADO
+console.log("LOGIN LIGFOOD CARREGADO COM SUCESSO");
+
 // ============================================
 // FIM DO BLOCO 14
 // ============================================
