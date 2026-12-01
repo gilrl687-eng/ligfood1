@@ -1,10 +1,12 @@
 const $=id=>document.getElementById(id);
-const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co";
+const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co"
+const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm"
+window.ligfoodTeste = "LIGFOOD_SUPABASE_TESTE";
+console.log("SUPABASE CDN:", window.supabase);
 // ============================================
 // LIGFOOD - BLOCO 1
 // FUNÇÃO: CONECTAR AO BANCO DE DADOS SUPABASE
 // ============================================
-
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -13,13 +15,70 @@ const db = window.supabase.createClient(
 // ============================================
 // FIM DO BLOCO 1
 // ============================================
-const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm"
-window.ligfoodTeste = "LIGFOOD_SUPABASE_TESTE";
-console.log("SUPABASE CDN:", window.supabase);
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+
+
+
+// ============================================
+// LIGFOOD - BLOCO 2
+// FUNÇÃO: CARREGAR RESTAURANTES E PRODUTOS
+// Busca os dados no Supabase e organiza por restaurante
+// ============================================
+
+let seed = [];
+
+async function carregarLigfood() {
+
+  // INÍCIO: BUSCAR RESTAURANTES
+  const { data: restaurantes, error: erroRestaurantes } =
+    await db.from("restaurants").select("*");
+
+  if (erroRestaurantes) {
+    console.error("Erro ao carregar restaurantes:", erroRestaurantes.message);
+    return;
+  }
+  // FIM: BUSCAR RESTAURANTES
+
+
+  // INÍCIO: BUSCAR PRODUTOS
+  const { data: produtos, error: erroProdutos } =
+    await db.from("products").select("*");
+
+  if (erroProdutos) {
+    console.error("Erro ao carregar produtos:", erroProdutos.message);
+    return;
+  }
+  // FIM: BUSCAR PRODUTOS
+
+
+  // INÍCIO: ORGANIZAR RESTAURANTES E PRODUTOS
+  seed = restaurantes.map(restaurante => ({
+    id: restaurante.id,
+    name: restaurante.name,
+
+    products: produtos
+      .filter(produto => produto.restaurant_id === restaurante.id)
+      .map(produto => ({
+        id: produto.id,
+        name: produto.name,
+        price: Number(produto.price)
+      }))
+  }));
+  // FIM: ORGANIZAR DADOS
+
+
+  // MOSTRAR RESULTADO NO CONSOLE
+  console.log("LIGFOOD carregado:", seed);
+
+}
+
+// INÍCIO: EXECUTAR CARREGAMENTO
+carregarLigfood();
+// FIM: EXECUTAR CARREGAMENTO
+
+// ============================================
+// FIM DO BLOCO 2 - LIGFOOD
+// ============================================
+
 db.from("restaurants")
   .select("*")
   .then(({ data, error }) => {
