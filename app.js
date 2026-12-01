@@ -115,13 +115,49 @@ $("address").value=address;
 function money(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function save(){localStorage.lfCart=JSON.stringify(cart);localStorage.lfRestaurants=JSON.stringify(restaurants);localStorage.lfSettings=JSON.stringify(settings)}
 function promo(id){return Number(settings.promoRestaurant)===id?Number(settings.discount)||0:0}
-function renderRestaurants(){
- const q=$("search").value.toLowerCase(),cat=$("category").value;
- $("restaurants").innerHTML=restaurants.filter(r=>(!cat||r.cat===cat)&&(`${r.name} ${r.cat} ${r.desc}`).toLowerCase().includes(q)).map(r=>`<article class="card"><div class="emoji">${r.emoji}</div><h3>${r.name}</h3><div class="muted">${r.desc} • ${r.cat}</div><p>${r.open?"🟢 Aberto":"🔴 Fechado"} ${promo(r.id)>0?` • 🏷️ ${money(promo(r.id))} de desconto`:''}</p><button onclick="openRestaurant(${r.id})">Ver cardápio</button></article>`).join("")||"<p>Nenhum restaurante encontrado.</p>";
+// ============================================
+// LIGFOOD - BLOCO 2.2
+// FUNÇÃO: MOSTRAR RESTAURANTES NA TELA
+// ============================================
 
-    
+function renderRestaurants() {
+
+  const q = $("search").value.toLowerCase();
+  const cat = $("category").value;
+
+  $("restaurants").innerHTML = restaurants
+    .filter(r =>
+      (!cat || (r.cat || "Geral") === cat) &&
+      (`${r.name || ""} ${r.cat || "Geral"} ${r.desc || ""}`)
+        .toLowerCase().includes(q)
+    )
+    .map(r => `
+      <article class="card">
+
+        <div class="emoji">${r.emoji || "🍔"}</div>
+
+        <h3>${r.name || "Restaurante parceiro"}</h3>
+
+        <div class="muted">
+          ${r.desc || "Restaurante parceiro"} • ${r.cat || "Geral"}
+        </div>
+
+        <p>
+          ${r.open ? "🟢 Aberto" : "🔴 Fechado"}
+        </p>
+
+        <button onclick="openRestaurant('${r.id}')">
+          Ver cardápio
+        </button>
+
+      </article>
+    `).join("") || "<p>Nenhum restaurante encontrado.</p>";
+
 }
 
+// ============================================
+// FIM DO BLOCO 2.2
+// ============================================
 // ============================================
 // LIGFOOD - BLOCO 2.1
 // FUNÇÃO: ATUALIZAR A LISTA DE RESTAURANTES
