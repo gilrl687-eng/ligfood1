@@ -221,5 +221,16 @@ async function recuperarSenhaLigfood() {
 }
 
 window.recuperarSenhaLigfood = recuperarSenhaLigfood;
+// ============================================
+// LIGFOOD - BLOCO 5
+// FUNÇÃO: CARREGAR RESTAURANTES DO SUPABASE
+// ============================================
 
+carregarLigfood().then(() => {
+  atualizarRestaurantesLigfood();
+});
+
+// ============================================
+// FIM DO BLOCO 5
+// ============================================
 console.log("LIGFOOD APP.JS CARREGOU");
