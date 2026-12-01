@@ -189,7 +189,81 @@ function qty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);save();rende
 $("saveAddress").onclick=()=>{address=$("address").value.trim();localStorage.lfAddress=address;alert(address?"Endereço salvo neste aparelho.":"Informe um endereço.")};
 $("back").onclick=()=>{$("menu").classList.add("hidden")};
 $("search").oninput=renderRestaurants;$("category").onchange=renderRestaurants;
-$("payment").onchange=()=>$("changeWrap").classList.toggle("hidden",$("payment").value!=="Dinheiro");
+// ============================================
+// LIGFOOD - BLOCO 4
+// FUNÇÃO: SALVAR PEDIDOS NO SUPABASE
+// ============================================
+
+$("checkout").onclick = async () => {
+
+  if (!cart.length) {
+    return alert("Adicione produtos ao carrinho.");
+  }
+
+  if (!address) {
+    return alert("Informe o endereço de entrega.");
+  }
+
+  // CALCULAR VALORES DO PEDIDO
+  let sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
+  let disc = Math.min(promo(cart[0].restaurantId), sub);
+  let fee = Math.max(settings.minimum, settings.perKm * settings.distance);
+
+  // MONTAR PEDIDO
+  let order = {
+    id: "LF" + Date.now(),
+    address: address,
+    items: cart,
+    subtotal: sub,
+    discount: disc,
+    deliveryFee: fee,
+    total: sub - disc + fee,
+    payment: $("payment").value,
+    change: $("change").value,
+    notes: $("notes").value
+  };
+
+  // ENVIAR PEDIDO PARA O SUPABASE
+  const { error } = await db
+    .from("orders")
+    .insert([{
+      order_number: order.id,
+      address: order.address,
+      items: order.items,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      delivery_fee: order.deliveryFee,
+      total: order.total,
+      payment: order.payment,
+      change_for: order.change,
+      notes: order.notes,
+      status: "Recebido"
+    }]);
+
+  // VERIFICAR SE HOUVE ERRO
+  if (error) {
+    console.error("Erro ao salvar pedido:", error);
+    alert("Não foi possível salvar o pedido: " + error.message);
+    return;
+  }
+
+  // GUARDAR CÓPIA NO APARELHO
+  let orders = JSON.parse(localStorage.lfOrders || "[]");
+  orders.unshift(order);
+  localStorage.lfOrders = JSON.stringify(orders);
+
+  // LIMPAR CARRINHO APÓS SALVAR
+  alert("Pedido enviado com sucesso! Número: " + order.id);
+
+  cart = [];
+  save();
+  renderCart();
+};
+
+// ============================================
+// FIM DO BLOCO 4
+// ============================================
+//$("payment").onchange=()=>$("changeWrap").classList.toggle("hidden",$("payment").value!=="Dinheiro");
 $("checkout").onclick=()=>{if(!cart.length)return alert("Adicione produtos ao carrinho.");if(!address)return alert("Informe o endereço de entrega.");let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.min(promo(cart[0].restaurantId),sub),fee=Math.max(settings.minimum,settings.perKm*settings.distance);let order={id:"LF"+Date.now(),createdAt:new Date().toISOString(),address,items:cart,subtotal:sub,discount:disc,deliveryFee:fee,total:sub-disc+fee,payment:$("payment").value,change:$("change").value,notes:$("notes").value,status:"Recebido (demonstração)"};let orders=JSON.parse(localStorage.lfOrders||"[]");orders.unshift(order);localStorage.lfOrders=JSON.stringify(orders);alert("Pedido de demonstração registrado neste aparelho. ID: "+order.id+"\\nPara pedidos reais, configure o backend e notificações.");cart=[];save();renderCart()};
 function loadSettings(){ $("perKm").value=settings.perKm;$("minimum").value=settings.minimum;$("distance").value=settings.distance;$("discount").value=settings.discount;$("promoRestaurant").innerHTML=restaurants.map(r=>`<option value="${r.id}">${r.name}</option>`).join("");$("promoRestaurant").value=settings.promoRestaurant}
 $("saveSettings").onclick=()=>{settings={perKm:+$("perKm").value,minimum:+$("minimum").value,distance:+$("distance").value,promoRestaurant:+$("promoRestaurant").value,discount:+$("discount").value};save();renderRestaurants();renderCart();alert("Configurações de demonstração salvas.")};
