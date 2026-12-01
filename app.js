@@ -348,10 +348,33 @@ async function recuperarSenhaLigfood() {
 }
 
 window.recuperarSenhaLigfood = recuperarSenhaLigfood;
+
+
 // ============================================
 // LIGFOOD - BLOCO 5
 // FUNÇÃO: CARREGAR RESTAURANTES DO SUPABASE
 // ============================================
+
+// INÍCIO — CARREGAR E VALIDAR OS DADOS
+carregarLigfood()
+  .then((dados) => {
+    if (Array.isArray(dados)) {
+      atualizarRestaurantesLigfood();
+    } else {
+      console.error("Falha no carregamento. Lista local preservada.");
+    }
+  })
+  .catch((erro) => {
+    console.error("Erro ao carregar LIGFOOD:", erro);
+  });
+// FIM — CARREGAR E VALIDAR OS DADOS
+
+// ============================================
+// FIM DO BLOCO 5
+// ============================================
+
+
+
 
 carregarLigfood().then(() => {
   atualizarRestaurantesLigfood();
