@@ -710,6 +710,7 @@ async function recuperarSenhaLigfood() {
     : "Enviamos um link para seu e-mail!";
 }
 
+
 window.recuperarSenhaLigfood = recuperarSenhaLigfood;
 
 // ============================================
@@ -941,6 +942,152 @@ window.alterarStatusPedido = alterarStatusPedido;
 
 // ============================================
 // FIM DO BLOCO 15A
+// ============================================
+
+// ============================================
+// BLOCO 15B — CRIAR E SALVAR NOVA SENHA
+// ============================================
+
+// MOSTRAR OU OCULTAR A SENHA
+function alternarVisibilidadeSenha(id, botao) {
+  const campo = $(id);
+
+  if (campo.type === "password") {
+    campo.type = "text";
+    botao.textContent = "Ocultar senha";
+  } else {
+    campo.type = "password";
+    botao.textContent = "Visualizar senha";
+  }
+}
+
+window.alternarVisibilidadeSenha = alternarVisibilidadeSenha;
+
+
+// DETECTAR QUANDO O USUÁRIO ABRE O LINK DE RECUPERAÇÃO
+db.auth.onAuthStateChange((evento, sessao) => {
+  if (evento === "PASSWORD_RECOVERY") {
+    $("nova-senha-area").classList.remove("hidden");
+    $("login-area").classList.add("hidden");
+  }
+});
+
+
+// SALVAR A NOVA SENHA NO SUPABASE
+async function salvarNovaSenhaLigfood() {
+  const senha = $("nova-senha").value;
+  const confirmar = $("confirmar-senha").value;
+  const mensagem = $("nova-senha-mensagem");
+
+  if (!senha || !confirmar) {
+    mensagem.textContent = "Preencha os dois campos.";
+    return;
+  }
+
+  if (senha.length < 6) {
+    mensagem.textContent = "A senha precisa ter pelo menos 6 caracteres.";
+    return;
+  }
+
+  if (senha !== confirmar) {
+    mensagem.textContent = "As senhas não são iguais.";
+    return;
+  }
+
+  mensagem.textContent = "Salvando nova senha...";
+
+  const { error } = await db.auth.updateUser({
+    password: senha
+  });
+
+  if (error) {
+    mensagem.textContent = "Erro ao salvar: " + error.message;
+    return;
+  }
+
+  mensagem.textContent = "Nova senha salva com sucesso!";
+
+  $("nova-senha").value = "";
+  $("confirmar-senha").value = "";
+}
+
+window.salvarNovaSenhaLigfood = salvarNovaSenhaLigfood;
+
+// ============================================
+// FIM DO BLOCO 15B
+// ============================================
+
+// ============================================
+// BLOCO 15B — CRIAR E SALVAR NOVA SENHA
+// ============================================
+
+// MOSTRAR OU OCULTAR A SENHA
+function alternarVisibilidadeSenha(id, botao) {
+  const campo = $(id);
+
+  if (campo.type === "password") {
+    campo.type = "text";
+    botao.textContent = "Ocultar senha";
+  } else {
+    campo.type = "password";
+    botao.textContent = "Visualizar senha";
+  }
+}
+
+window.alternarVisibilidadeSenha = alternarVisibilidadeSenha;
+
+
+// DETECTAR QUANDO O USUÁRIO ABRE O LINK DE RECUPERAÇÃO
+db.auth.onAuthStateChange((evento, sessao) => {
+  if (evento === "PASSWORD_RECOVERY") {
+    $("nova-senha-area").classList.remove("hidden");
+    $("login-area").classList.add("hidden");
+  }
+});
+
+
+// SALVAR A NOVA SENHA NO SUPABASE
+async function salvarNovaSenhaLigfood() {
+  const senha = $("nova-senha").value;
+  const confirmar = $("confirmar-senha").value;
+  const mensagem = $("nova-senha-mensagem");
+
+  if (!senha || !confirmar) {
+    mensagem.textContent = "Preencha os dois campos.";
+    return;
+  }
+
+  if (senha.length < 6) {
+    mensagem.textContent = "A senha precisa ter pelo menos 6 caracteres.";
+    return;
+  }
+
+  if (senha !== confirmar) {
+    mensagem.textContent = "As senhas não são iguais.";
+    return;
+  }
+
+  mensagem.textContent = "Salvando nova senha...";
+
+  const { error } = await db.auth.updateUser({
+    password: senha
+  });
+
+  if (error) {
+    mensagem.textContent = "Erro ao salvar: " + error.message;
+    return;
+  }
+
+  mensagem.textContent = "Nova senha salva com sucesso!";
+
+  $("nova-senha").value = "";
+  $("confirmar-senha").value = "";
+}
+
+window.salvarNovaSenhaLigfood = salvarNovaSenhaLigfood;
+
+// ============================================
+// FIM DO BLOCO 15B
 // ============================================
 
 
