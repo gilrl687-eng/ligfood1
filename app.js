@@ -670,6 +670,10 @@ async function entrarLigfood() {
   }
 
   mensagem.textContent = "Login realizado com sucesso!";
+
+  // VERIFICAR SE A CONTA É ADMINISTRADORA
+  verificarAdminLigfood();
+  
 }
 
 window.entrarLigfood = entrarLigfood;
