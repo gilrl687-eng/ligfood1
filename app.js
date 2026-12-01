@@ -93,15 +93,6 @@ db.from("restaurants")
 // ============================================
 
 
-// ============================================
-// BLOCO 4 - INICIAR CARREGAMENTO
-// ============================================
-
-carregarLigfood();
-
-// ============================================
-// FIM DO BLOCO 4
-// ============================================
 
 let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
 let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
