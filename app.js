@@ -363,5 +363,67 @@ carregarLigfood().then(() => {
 console.log("LIGFOOD APP.JS CARREGOU");
 
 
+// ============================================
+// LIGFOOD - CORREÇÃO DO BOTÃO FINALIZAR PEDIDO
+// FUNÇÃO: ENVIAR O PEDIDO PARA O SUPABASE
+// ============================================
 
+$("checkout").onclick = async () => {
+  if (!cart.length) return alert("Adicione produtos ao carrinho.");
+  if (!address) return alert("Informe o endereço de entrega.");
+
+  // CALCULAR VALORES DO PEDIDO
+  let sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
+  let disc = Math.min(promo(cart[0].restaurantId), sub);
+  let fee = Math.max(settings.minimum, settings.perKm * settings.distance);
+
+  // MONTAR PEDIDO
+  let order = {
+    id: "LF" + Date.now(),
+    address,
+    items: cart,
+    subtotal: sub,
+    discount: disc,
+    deliveryFee: fee,
+    total: sub - disc + fee,
+    payment: $("payment").value,
+    change: $("change").value,
+    notes: $("notes").value
+  };
+
+  // ENVIAR PEDIDO PARA O SUPABASE
+  const { error } = await db.from("orders").insert([{
+    order_number: order.id,
+    address: order.address,
+    items: order.items,
+    subtotal: order.subtotal,
+    discount: order.discount,
+    delivery_fee: order.deliveryFee,
+    total: order.total,
+    payment: order.payment,
+    change_for: order.change,
+    notes: order.notes,
+    status: "Recebido"
+  }]);
+
+  // VERIFICAR SE HOUVE ERRO
+  if (error) {
+    console.error("Erro ao salvar pedido:", error);
+    return alert("Erro ao salvar pedido: " + error.message);
+  }
+
+  // GUARDAR CÓPIA NO APARELHO E LIMPAR CARRINHO
+  let orders = JSON.parse(localStorage.lfOrders || "[]");
+  orders.unshift(order);
+  localStorage.lfOrders = JSON.stringify(orders);
+
+  alert("Pedido enviado com sucesso! Número: " + order.id);
+  cart = [];
+  save();
+  renderCart();
+};
+
+// ============================================
+// FIM DA CORREÇÃO DO BOTÃO
+// ============================================
 
