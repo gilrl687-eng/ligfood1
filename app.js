@@ -964,6 +964,17 @@ carregarLigfood()
     renderCart();
   });
 
+
+// ============================================
+// LIGFOOD — VERIFICAR SESSÃO ADMINISTRATIVA
+// FUNÇÃO: MOSTRAR PAINEL SE JÁ ESTIVER LOGADO
+// ============================================
+
+verificarAdminLigfood();
+
+// ============================================
+// FIM — VERIFICAÇÃO ADMINISTRATIVA
+// ============================================
 // REGISTRAR SERVICE WORKER
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
