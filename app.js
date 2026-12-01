@@ -475,7 +475,7 @@ alert("Observações: " + $("notes").value);
   const { error } = await db
     .from("orders")
     .insert([{
-      order_number: order.id,
+      order_number: order.id,  //id do restsurante do carrinho
       restaurant_id: cart[0].restaurantId,
       delivery_address: order.address,
       items: order.items,
