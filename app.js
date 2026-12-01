@@ -1,4 +1,4 @@
-
+4
 // ============================================
 // LIGFOOD — APP.JS
 // FUNÇÃO: APLICATIVO DE DELIVERY
@@ -476,6 +476,7 @@ alert("Observações: " + $("notes").value);
     .from("orders")
     .insert([{
       order_number: order.id,
+      restaurant_id: cart[0].restaurantId,
       delivery_address: order.address,
       items: order.items,
       subtotal: order.subtotal,
