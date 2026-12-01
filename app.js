@@ -487,7 +487,7 @@ alert("Observações: " + $("notes").value);
       total: order.total,
       payment: order.payment,
       notes: order.notes,
-      status: "Recebido"
+      status: "pending"
     }]);
 
   // VERIFICAR ERRO
