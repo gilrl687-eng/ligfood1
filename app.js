@@ -1,16 +1,21 @@
-const $=id=>document.getElementById(id);
-const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co"
-const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm"
-window.ligfoodTeste = "LIGFOOD_SUPABASE_TESTE";
-console.log("SUPABASE CDN:", window.supabase);
-
-
 
 // ============================================
-// LIGFOOD - BLOCO 1
-// FUNÇÃO: CONECTAR AO SUPABASE
+// LIGFOOD — APP.JS
+// FUNÇÃO: APLICATIVO DE DELIVERY
 // ============================================
 
+// ============================================
+// BLOCO 1 — CONFIGURAÇÃO E CONEXÃO SUPABASE
+// ============================================
+
+// Mantenha aqui sua URL e sua chave pública atuais.
+const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm";
+
+// FUNÇÃO PARA LOCALIZAR ELEMENTOS DO HTML
+const $ = id => document.getElementById(id);
+
+// CONECTAR AO SUPABASE
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -22,14 +27,68 @@ const db = window.supabase.createClient(
 
 
 // ============================================
-// LIGFOOD - BLOCO 2
-// FUNÇÃO: ARMAZENAR RESTAURANTES E PRODUTOS
+// BLOCO 2 — DADOS E CONFIGURAÇÕES
 // ============================================
 
+// LISTA DE RESTAURANTES VINDOS DO SUPABASE
 let seed = [];
 
+// RESTAURANTES SALVOS NO APARELHO
+let restaurants = JSON.parse(
+  localStorage.getItem("lfRestaurants") || "null"
+) || [];
+
+// CARRINHO
+let cart = JSON.parse(
+  localStorage.getItem("lfCart") || "[]"
+);
+
+// RESTAURANTE SELECIONADO
+let selected = null;
+
+// CONFIGURAÇÕES DO DELIVERY
+let settings = JSON.parse(
+  localStorage.getItem("lfSettings") ||
+  '{"perKm":2,"minimum":5,"distance":3,"promoRestaurant":"","discount":5}'
+);
+
+// ENDEREÇO DO CLIENTE
+let address = localStorage.getItem("lfAddress") || "";
+
+// PREENCHER ENDEREÇO NA TELA
+if ($("delivery_address")) {
+  $("delivery_address").value = address;
+}
+
+// FORMATAR VALORES EM REAIS
+function money(n) {
+  return Number(n || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
+// SALVAR DADOS NO APARELHO
+function save() {
+  localStorage.setItem("lfCart", JSON.stringify(cart));
+  localStorage.setItem("lfRestaurants", JSON.stringify(restaurants));
+  localStorage.setItem("lfSettings", JSON.stringify(settings));
+}
+
+// CALCULAR DESCONTO DO RESTAURANTE
+function promo(id) {
+  return String(settings.promoRestaurant) === String(id)
+    ? Number(settings.discount) || 0
+    : 0;
+}
+
 // ============================================
-// INÍCIO: CARREGAR DADOS DO SUPABASE
+// FIM DO BLOCO 2
+// ============================================
+
+
+// ============================================
+// BLOCO 3 — CARREGAR RESTAURANTES E PRODUTOS
 // ============================================
 
 async function carregarLigfood() {
@@ -40,7 +99,7 @@ async function carregarLigfood() {
 
   if (erroRestaurantes) {
     console.error("Erro nos restaurantes:", erroRestaurantes.message);
-    return;
+    return null;
   }
 
   // BUSCAR PRODUTOS
@@ -49,85 +108,53 @@ async function carregarLigfood() {
 
   if (erroProdutos) {
     console.error("Erro nos produtos:", erroProdutos.message);
-    return;
+    return null;
   }
 
-  
+  // ORGANIZAR RESTAURANTES E SEUS PRODUTOS
+  seed = (restaurantes || []).map(restaurante => ({
 
-// ============================================
-// FIM DO BLOCO 2
-// ============================================
+    id: restaurante.id,
+    name: restaurante.name,
+    desc: restaurante.description || "Restaurante parceiro",
+    cat: "Geral",
+    emoji: restaurante.emoji || "🍔",
+    open: restaurante.open ?? true,
 
+    // PRODUTOS VINCULADOS AO RESTAURANTE
+    products: (produtos || [])
+      .filter(produto =>
+        String(produto.restaurant_id) === String(restaurante.id)
+      )
+      .map(produto => ({
+        id: produto.id,
+        name: produto.name,
+        desc: produto.description || "Produto disponível",
+        price: Number(produto.price)
+      }))
 
-// ============================================
-// BLOCO 3 - TESTAR CONEXÃO
-// ============================================
+  }));
 
-db.from("restaurants")
-  .select("*")
-  .then(({ data, error }) => {
-    if (error) {
-      console.error("Erro Supabase:", error.message);
-    } else {
-      console.log("LIGFOOD conectado!", data);
-    }
-  });
+  console.log("LIGFOOD carregado:", seed);
+
+  return seed;
+}
 
 // ============================================
 // FIM DO BLOCO 3
 // ============================================
 
-// ============================================
-// INÍCIO - ORGANIZAR RESTAURANTES E PRODUTOS
-// ============================================
-
-seed = restaurantes.map(restaurante => ({
-  id: restaurante.id,
-  name: restaurante.name,
-  desc: restaurante.description || "Restaurante parceiro",
-  cat:  "Geral",
-  emoji: restaurante.emoji || "🍔",
-  open: restaurante.open ?? true,
-
-  // INÍCIO — PRODUTOS VINCULADOS AO RESTAURANTE
-open: restaurante.open ?? true,
-
-products: produtos
-  .filter(produto => produto.restaurant_id === restaurante.id)
-  .map(produto => ({
-    id: produto.id,
-    name: produto.name,
-    desc: produto.description || "Produto disponível",
-    price: Number(produto.price)
-  }))
-// FIM — PRODUTOS VINCULADOS AO RESTAURANTE
-}));
 
 // ============================================
-// FIM - ORGANIZAR RESTAURANTES E PRODUTOS
-// ============================================
-
-console.log("LIGFOOD carregado:", seed);
-return seed;
-}
-
-let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
-let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
-let settings=JSON.parse(localStorage.lfSettings||'{"perKm":2,"minimum":5,"distance":3,"promoRestaurant":1,"discount":5}');
-let address=localStorage.lfAddress||"";
-$("delivery_address").value=address;
-function money(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
-function save(){localStorage.lfCart=JSON.stringify(cart);localStorage.lfRestaurants=JSON.stringify(restaurants);localStorage.lfSettings=JSON.stringify(settings)}
-function promo(id){return Number(settings.promoRestaurant)===id?Number(settings.discount)||0:0}
-// ============================================
-// LIGFOOD - BLOCO 2.2
-// FUNÇÃO: MOSTRAR RESTAURANTES NA TELA
+// BLOCO 4 — MOSTRAR RESTAURANTES NA TELA
 // ============================================
 
 function renderRestaurants() {
 
-  const q = $("search").value.toLowerCase();
-  const cat = $("category").value;
+  if (!$("restaurants")) return;
+
+  const q = $("search") ? $("search").value.toLowerCase() : "";
+  const cat = $("category") ? $("category").value : "";
 
   $("restaurants").innerHTML = restaurants
     .filter(r =>
@@ -155,43 +182,239 @@ function renderRestaurants() {
         </button>
 
       </article>
-    `).join("") || "<p>Nenhum restaurante encontrado.</p>";
-
+    `)
+    .join("") || "<p>Nenhum restaurante encontrado.</p>";
 }
 
-// ============================================
-// FIM DO BLOCO 2.2
-// ============================================
-// ============================================
-// LIGFOOD - BLOCO 2.1
-// FUNÇÃO: ATUALIZAR A LISTA DE RESTAURANTES
-// ============================================
-
+// ATUALIZAR LISTA DE RESTAURANTES
 function atualizarRestaurantesLigfood() {
 
   restaurants = seed;
 
-  // Salvar restaurantes no aparelho
-  localStorage.lfRestaurants = JSON.stringify(seed);
+  localStorage.setItem(
+    "lfRestaurants",
+    JSON.stringify(restaurants)
+  );
 
-  // Atualizar a tela
   renderRestaurants();
 }
 
 // ============================================
-// FIM DO BLOCO 2.1
+// FIM DO BLOCO 4
 // ============================================
-  
-function openRestaurant(id){selected=id;let r=restaurants.find(x=>x.id===id);$("menu").classList.remove("hidden");$("menuTitle").textContent=r.name;$("products").innerHTML=r.products.map(p=>`<article class="card"><div class="row"><div><h3>${p.name}</h3><div class="muted">${p.desc}</div><p class="price">${money(p.price)}</p></div><button onclick="add('${p.id}')">Adicionar</button></div></article>`).join("");$("menu").scrollIntoView({behavior:"smooth"});}
-function add(id){let r=restaurants.find(x=>x.id===selected),p=r.products.find(x=>x.id===id);if(cart.length&&cart[0].restaurantId!==selected){if(!confirm("Seu carrinho tem produtos de outro restaurante. Deseja esvaziar e começar outro pedido?"))return;cart=[]}let line=cart.find(x=>x.productId===id);if(line)line.qty++;else cart.push({restaurantId:selected,restaurant:r.name,productId:id,name:p.name,price:p.price,qty:1});save();renderCart()}
-function renderCart(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),disc=cart.length?Math.min(promo(cart[0].restaurantId),sub):0,fee=cart.length?Math.max(settings.minimum,settings.perKm*settings.distance):0;$("cart").innerHTML=cart.map((x,i)=>`<div class="row"><span>${x.name} × ${x.qty}<br><small>${money(x.price)}</small></span><span><button onclick="qty(${i},-1)">−</button> <button onclick="qty(${i},1)">+</button></span></div>`).join("")||"<p class='muted'>Seu carrinho está vazio.</p>";$("totals").innerHTML=`<hr><p class="row"><span>Subtotal</span><b>${money(sub)}</b></p><p class="row"><span>Desconto</span><b>− ${money(disc)}</b></p><p class="row"><span>Entrega (estimativa)</span><b>${money(fee)}</b></p><p class="row"><strong>Total</strong><strong>${money(Math.max(0,sub-disc)+fee)}</strong></p>`}
-function qty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);save();renderCart()}
-$("saveAddress").onclick=()=>{address=$("delivery_address").value.trim();localStorage.lfAddress=address;alert(address?"Endereço salvo neste aparelho.":"Informe um endereço.")};
-$("back").onclick=()=>{$("menu").classList.add("hidden")};
-$("search").oninput=renderRestaurants;$("category").onchange=renderRestaurants;
+
+
 // ============================================
-// LIGFOOD - BLOCO 4
-// FUNÇÃO: SALVAR PEDIDOS NO SUPABASE
+// BLOCO 5 — ABRIR CARDÁPIO
+// ============================================
+
+function openRestaurant(id) {
+
+  selected = id;
+
+  const r = restaurants.find(x => String(x.id) === String(id));
+
+  if (!r) {
+    return alert("Restaurante não encontrado.");
+  }
+
+  $("menu").classList.remove("hidden");
+  $("menuTitle").textContent = r.name;
+
+  $("products").innerHTML = (r.products || [])
+    .map(p => `
+      <article class="card">
+        <div class="row">
+          <div>
+            <h3>${p.name}</h3>
+            <div class="muted">${p.desc}</div>
+            <p class="price">${money(p.price)}</p>
+          </div>
+
+          <button onclick="add('${p.id}')">
+            Adicionar
+          </button>
+        </div>
+      </article>
+    `)
+    .join("") || "<p>Nenhum produto cadastrado.</p>";
+
+  $("menu").scrollIntoView({ behavior: "smooth" });
+}
+
+// ============================================
+// FIM DO BLOCO 5
+// ============================================
+
+
+// ============================================
+// BLOCO 6 — ADICIONAR PRODUTOS AO CARRINHO
+// ============================================
+
+function add(id) {
+
+  const r = restaurants.find(
+    x => String(x.id) === String(selected)
+  );
+
+  if (!r) return alert("Restaurante não encontrado.");
+
+  const p = (r.products || []).find(
+    x => String(x.id) === String(id)
+  );
+
+  if (!p) return alert("Produto não encontrado.");
+
+  // NÃO MISTURAR PRODUTOS DE RESTAURANTES DIFERENTES
+  if (
+    cart.length &&
+    String(cart[0].restaurantId) !== String(selected)
+  ) {
+    if (!confirm(
+      "Seu carrinho tem produtos de outro restaurante. Deseja começar outro pedido?"
+    )) return;
+
+    cart = [];
+  }
+
+  const line = cart.find(
+    x => String(x.productId) === String(id)
+  );
+
+  if (line) {
+    line.qty++;
+  } else {
+    cart.push({
+      restaurantId: selected,
+      restaurant: r.name,
+      productId: id,
+      name: p.name,
+      price: p.price,
+      qty: 1
+    });
+  }
+
+  save();
+  renderCart();
+}
+
+// ============================================
+// FIM DO BLOCO 6
+// ============================================
+
+
+// ============================================
+// BLOCO 7 — MOSTRAR CARRINHO E VALORES
+// ============================================
+
+function renderCart() {
+
+  const sub = cart.reduce(
+    (s, x) => s + x.price * x.qty,
+    0
+  );
+
+  const disc = cart.length
+    ? Math.min(promo(cart[0].restaurantId), sub)
+    : 0;
+
+  const fee = cart.length
+    ? Math.max(settings.minimum, settings.perKm * settings.distance)
+    : 0;
+
+  $("cart").innerHTML = cart
+    .map((x, i) => `
+      <div class="row">
+        <span>
+          ${x.name} × ${x.qty}
+          <br>
+          <small>${money(x.price)}</small>
+        </span>
+
+        <span>
+          <button onclick="qty(${i},-1)">−</button>
+          <button onclick="qty(${i},1)">+</button>
+        </span>
+      </div>
+    `)
+    .join("") || "<p class='muted'>Seu carrinho está vazio.</p>";
+
+  $("totals").innerHTML = `
+    <hr>
+
+    <p class="row">
+      <span>Subtotal</span>
+      <b>${money(sub)}</b>
+    </p>
+
+    <p class="row">
+      <span>Desconto</span>
+      <b>− ${money(disc)}</b>
+    </p>
+
+    <p class="row">
+      <span>Entrega (estimativa)</span>
+      <b>${money(fee)}</b>
+    </p>
+
+    <p class="row">
+      <strong>Total</strong>
+      <strong>${money(Math.max(0, sub - disc) + fee)}</strong>
+    </p>
+  `;
+}
+
+// ALTERAR QUANTIDADE
+function qty(i, n) {
+
+  if (!cart[i]) return;
+
+  cart[i].qty += n;
+
+  if (cart[i].qty <= 0) {
+    cart.splice(i, 1);
+  }
+
+  save();
+  renderCart();
+}
+
+// ============================================
+// FIM DO BLOCO 7
+// ============================================
+
+
+// ============================================
+// BLOCO 8 — ENDEREÇO E NAVEGAÇÃO
+// ============================================
+
+$("saveAddress").onclick = () => {
+
+  address = $("delivery_address").value.trim();
+
+  localStorage.setItem("lfAddress", address);
+
+  alert(
+    address
+      ? "Endereço salvo neste aparelho."
+      : "Informe um endereço."
+  );
+};
+
+$("back").onclick = () => {
+  $("menu").classList.add("hidden");
+};
+
+$("search").oninput = renderRestaurants;
+$("category").onchange = renderRestaurants;
+
+// ============================================
+// FIM DO BLOCO 8
+// ============================================
+
+
+// ============================================
+// BLOCO 9 — ENVIAR PEDIDO AO SUPABASE
 // ============================================
 
 $("checkout").onclick = async () => {
@@ -200,26 +423,39 @@ $("checkout").onclick = async () => {
     return alert("Adicione produtos ao carrinho.");
   }
 
+  // ATUALIZAR E VALIDAR ENDEREÇO
+  address = $("delivery_address").value.trim();
+
   if (!address) {
     return alert("Informe o endereço de entrega.");
   }
 
-  // CALCULAR VALORES DO PEDIDO
-  let sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
-  let disc = Math.min(promo(cart[0].restaurantId), sub);
-  let fee = Math.max(settings.minimum, settings.perKm * settings.distance);
+  // CALCULAR VALORES
+  const sub = cart.reduce(
+    (s, x) => s + x.price * x.qty,
+    0
+  );
+
+  const disc = Math.min(
+    promo(cart[0].restaurantId),
+    sub
+  );
+
+  const fee = Math.max(
+    settings.minimum,
+    settings.perKm * settings.distance
+  );
 
   // MONTAR PEDIDO
-  let order = {
+  const order = {
     id: "LF" + Date.now(),
-    delivery_address: address,
+    address: address,
     items: cart,
     subtotal: sub,
     discount: disc,
     deliveryFee: fee,
     total: sub - disc + fee,
     payment: $("payment").value,
-    change: $("change").value,
     notes: $("notes").value
   };
 
@@ -228,56 +464,155 @@ $("checkout").onclick = async () => {
     .from("orders")
     .insert([{
       order_number: order.id,
-      delivery_address: order.delivery_address,
+      delivery_address: order.address,
       items: order.items,
       subtotal: order.subtotal,
       discount: order.discount,
       delivery_fee: order.deliveryFee,
       total: order.total,
       payment: order.payment,
-      
       notes: order.notes,
       status: "Recebido"
     }]);
 
-  // VERIFICAR SE HOUVE ERRO
+  // VERIFICAR ERRO
   if (error) {
     console.error("Erro ao salvar pedido:", error);
-    alert("Não foi possível salvar o pedido: " + error.message);
-    return;
+    return alert("Erro ao salvar pedido: " + error.message);
   }
 
   // GUARDAR CÓPIA NO APARELHO
-  let orders = JSON.parse(localStorage.lfOrders || "[]");
-  orders.unshift(order);
-  localStorage.lfOrders = JSON.stringify(orders);
+  const orders = JSON.parse(
+    localStorage.getItem("lfOrders") || "[]"
+  );
 
-  // LIMPAR CARRINHO APÓS SALVAR
+  orders.unshift(order);
+
+  localStorage.setItem(
+    "lfOrders",
+    JSON.stringify(orders)
+  );
+
+  // LIMPAR CARRINHO
   alert("Pedido enviado com sucesso! Número: " + order.id);
 
   cart = [];
+
   save();
   renderCart();
 };
 
 // ============================================
-// FIM DO BLOCO 4
+// FIM DO BLOCO 9
 // ============================================
-//$("payment").onchange=()=>$("changeWrap").classList.toggle("hidden",$("payment").value!=="Dinheiro");
-$("checkout").onclick=()=>{if(!cart.length)return alert("Adicione produtos ao carrinho.");if(!address)return alert("Informe o endereço de entrega.");let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.min(promo(cart[0].restaurantId),sub),fee=Math.max(settings.minimum,settings.perKm*settings.distance);let order={id:"LF"+Date.now(),createdAt:new Date().toISOString(),address,items:cart,subtotal:sub,discount:disc,deliveryFee:fee,total:sub-disc+fee,payment:$("payment").value,change:$("change").value,notes:$("notes").value,status:"Recebido (demonstração)"};let orders=JSON.parse(localStorage.lfOrders||"[]");orders.unshift(order);localStorage.lfOrders=JSON.stringify(orders);alert("Pedido de demonstração registrado neste aparelho. ID: "+order.id+"\\nPara pedidos reais, configure o backend e notificações.");cart=[];save();renderCart()};
-function loadSettings(){ $("perKm").value=settings.perKm;$("minimum").value=settings.minimum;$("distance").value=settings.distance;$("discount").value=settings.discount;$("promoRestaurant").innerHTML=restaurants.map(r=>`<option value="${r.id}">${r.name}</option>`).join("");$("promoRestaurant").value=settings.promoRestaurant}
-$("saveSettings").onclick=()=>{settings={perKm:+$("perKm").value,minimum:+$("minimum").value,distance:+$("distance").value,promoRestaurant:+$("promoRestaurant").value,discount:+$("discount").value};save();renderRestaurants();renderCart();alert("Configurações de demonstração salvas.")};
-$("export").onclick=()=>{let blob=new Blob([JSON.stringify(JSON.parse(localStorage.lfOrders||"[]"),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ligfood-pedidos-teste.json";a.click();URL.revokeObjectURL(a.href)};
-const translations={pt:"Peça fácil. Receba rápido.",en:"Order easily. Get it fast.",es:"Pide fácil. Recibe rápido.",fr:"Commandez facilement. Recevez rapidement.",it:"Ordina facilmente. Ricevi velocemente."};
-$("lang").onchange=()=>{$("welcome").textContent=translations[$("lang").value]};
-if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+
+// ============================================
+// BLOCO 10 — CONFIGURAÇÕES DO DELIVERY
+// ============================================
+
+function loadSettings() {
+
+  $("perKm").value = settings.perKm;
+  $("minimum").value = settings.minimum;
+  $("distance").value = settings.distance;
+  $("discount").value = settings.discount;
+
+  $("promoRestaurant").innerHTML = restaurants
+    .map(r => `
+      <option value="${r.id}">${r.name}</option>
+    `)
+    .join("");
+
+  $("promoRestaurant").value = settings.promoRestaurant;
+}
+
+// SALVAR CONFIGURAÇÕES
+$("saveSettings").onclick = () => {
+
+  settings = {
+    perKm: Number($("perKm").value),
+    minimum: Number($("minimum").value),
+    distance: Number($("distance").value),
+    promoRestaurant: $("promoRestaurant").value,
+    discount: Number($("discount").value)
+  };
+
+  save();
+  renderRestaurants();
+  renderCart();
+
+  alert("Configurações salvas.");
+};
+
+// ============================================
+// FIM DO BLOCO 10
+// ============================================
+
+
+// ============================================
+// BLOCO 11 — EXPORTAR PEDIDOS
+// ============================================
+
+$("export").onclick = () => {
+
+  const orders = JSON.parse(
+    localStorage.getItem("lfOrders") || "[]"
+  );
+
+  const blob = new Blob(
+    [JSON.stringify(orders, null, 2)],
+    { type: "application/json" }
+  );
+
+  const a = document.createElement("a");
+
+  a.href = URL.createObjectURL(blob);
+  a.download = "ligfood-pedidos.json";
+  a.click();
+
+  URL.revokeObjectURL(a.href);
+};
+
+// ============================================
+// FIM DO BLOCO 11
+// ============================================
+
+
+// ============================================
+// BLOCO 12 — IDIOMAS
+// ============================================
+
+const translations = {
+  pt: "Peça fácil. Receba rápido.",
+  en: "Order easily. Get it fast.",
+  es: "Pide fácil. Recibe rápido.",
+  fr: "Commandez facilement. Recevez rapidement.",
+  it: "Ordina facilmente. Ricevi velocemente."
+};
+
+$("lang").onchange = () => {
+  $("welcome").textContent =
+    translations[$("lang").value] || translations.pt;
+};
+
+// ============================================
+// FIM DO BLOCO 12
+// ============================================
+
+
+// ============================================
+// BLOCO 13 — CADASTRO DE CLIENTE
+// ============================================
 
 async function cadastrarLigfood() {
-  const email = document.getElementById("email").value.trim();
-  const senha = document.getElementById("senha").value;
-  const mensagem = document.getElementById("login-mensagem");
+
+  const email = $("email").value.trim();
+  const senha = $("senha").value;
+  const mensagem = $("login-mensagem");
 
   try {
+
     mensagem.textContent = "Iniciando cadastro...";
 
     if (!email || !senha) {
@@ -285,12 +620,7 @@ async function cadastrarLigfood() {
       return;
     }
 
-    if (!window.supabase || !db) {
-      mensagem.textContent = "Erro: conexão Supabase não carregada.";
-      return;
-    }
-
-    const { data, error } = await db.auth.signUp({
+    const { error } = await db.auth.signUp({
       email: email,
       password: senha
     });
@@ -302,16 +632,28 @@ async function cadastrarLigfood() {
 
     mensagem.textContent =
       "Cadastro enviado! Confira seu e-mail para confirmar.";
+
   } catch (erro) {
     mensagem.textContent = "Erro JavaScript: " + erro.message;
   }
 }
+
 window.cadastrarLigfood = cadastrarLigfood;
 
+// ============================================
+// FIM DO BLOCO 13
+// ============================================
+
+
+// ============================================
+// BLOCO 14 — LOGIN
+// ============================================
+
 async function entrarLigfood() {
-  const email = document.getElementById("email").value.trim();
-  const senha = document.getElementById("senha").value;
-  const mensagem = document.getElementById("login-mensagem");
+
+  const email = $("email").value.trim();
+  const senha = $("senha").value;
+  const mensagem = $("login-mensagem");
 
   const { error } = await db.auth.signInWithPassword({
     email: email,
@@ -328,10 +670,19 @@ async function entrarLigfood() {
 
 window.entrarLigfood = entrarLigfood;
 
+// ============================================
+// FIM DO BLOCO 14
+// ============================================
+
+
+// ============================================
+// BLOCO 15 — RECUPERAR SENHA
+// ============================================
 
 async function recuperarSenhaLigfood() {
-  const email = document.getElementById("email").value.trim();
-  const mensagem = document.getElementById("login-mensagem");
+
+  const email = $("email").value.trim();
+  const mensagem = $("login-mensagem");
 
   if (!email) {
     mensagem.textContent = "Digite seu e-mail primeiro.";
@@ -349,104 +700,44 @@ async function recuperarSenhaLigfood() {
 
 window.recuperarSenhaLigfood = recuperarSenhaLigfood;
 
-
 // ============================================
-// LIGFOOD - BLOCO 5
-// FUNÇÃO: CARREGAR RESTAURANTES DO SUPABASE
+// FIM DO BLOCO 15
 // ============================================
 
-// INÍCIO — CARREGAR E VALIDAR OS DADOS
+
+// ============================================
+// BLOCO 16 — INICIALIZAR APLICATIVO
+// ============================================
+
+// CARREGAR RESTAURANTES APENAS UMA VEZ
 carregarLigfood()
-  .then((dados) => {
+  .then(dados => {
+
     if (Array.isArray(dados)) {
       atualizarRestaurantesLigfood();
+      loadSettings();
     } else {
-      console.error("Falha no carregamento. Lista local preservada.");
+      renderRestaurants();
+      console.error("Não foi possível carregar os restaurantes.");
     }
+
+    renderCart();
   })
-  .catch((erro) => {
-    console.error("Erro ao carregar LIGFOOD:", erro);
+  .catch(erro => {
+    console.error("Erro ao iniciar LIGFOOD:", erro);
+    renderRestaurants();
+    renderCart();
   });
-// FIM — CARREGAR E VALIDAR OS DADOS
 
-// ============================================
-// FIM DO BLOCO 5
-// ============================================
+// REGISTRAR SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(erro => console.error("Erro no Service Worker:", erro));
+}
 
-
-
-
-carregarLigfood().then(() => {
-  atualizarRestaurantesLigfood();
-});
-
-// ============================================
-// FIM DO BLOCO 5
-// ============================================
 console.log("LIGFOOD APP.JS CARREGOU");
 
-
 // ============================================
-// LIGFOOD - CORREÇÃO DO BOTÃO FINALIZAR PEDIDO
-// FUNÇÃO: ENVIAR O PEDIDO PARA O SUPABASE
+// FIM DO BLOCO 16
 // ============================================
-
-$("checkout").onclick = async () => {
-  if (!cart.length) return alert("Adicione produtos ao carrinho.");
-  if (!address) return alert("Informe o endereço de entrega.");
-
-  // CALCULAR VALORES DO PEDIDO
-  let sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
-  let disc = Math.min(promo(cart[0].restaurantId), sub);
-  let fee = Math.max(settings.minimum, settings.perKm * settings.distance);
-
-  // MONTAR PEDIDO
-  let order = {
-    id: "LF" + Date.now(),
-    address,
-    items: cart,
-    subtotal: sub,
-    discount: disc,
-    deliveryFee: fee,
-    total: sub - disc + fee,
-    payment: $("payment").value,
-    change: $("change").value,
-    notes: $("notes").value
-  };
-
-  // ENVIAR PEDIDO PARA O SUPABASE
-  const { error } = await db.from("orders").insert([{
-    order_number: order.id,
-    delivery_address: order.address,
-    items: order.items,
-    subtotal: order.subtotal,
-    discount: order.discount,
-    delivery_fee: order.deliveryFee,
-    total: order.total,
-    payment: order.payment,
-    
-    notes: order.notes,
-    status: "Recebido"
-  }]);
-
-  // VERIFICAR SE HOUVE ERRO
-  if (error) {
-    console.error("Erro ao salvar pedido:", error);
-    return alert("Erro ao salvar pedido: " + error.message);
-  }
-
-  // GUARDAR CÓPIA NO APARELHO E LIMPAR CARRINHO
-  let orders = JSON.parse(localStorage.lfOrders || "[]");
-  orders.unshift(order);
-  localStorage.lfOrders = JSON.stringify(orders);
-
-  alert("Pedido enviado com sucesso! Número: " + order.id);
-  cart = [];
-  save();
-  renderCart();
-};
-
-// ============================================
-// FIM DA CORREÇÃO DO BOTÃO
-// ============================================
-
