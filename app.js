@@ -947,7 +947,12 @@ async function alterarStatusPedido(id, novoStatus) {
   carregarPedidosAdmin();
 }
 
-// BOTÃO ATUALIZAR PEDIDOS
+
+// ============================================
+// LIGFOOD — CONTROLES DO PAINEL MASTER
+// ============================================
+
+// BOTÃO ATUALIZAR PEDIDOS MANUALMENTE
 $("admin-refresh").onclick = carregarPedidosAdmin;
 
 // FILTRO DE PEDIDOS
@@ -955,6 +960,19 @@ $("admin-filter").onchange = carregarPedidosAdmin;
 
 // DISPONIBILIZAR FUNÇÃO PARA OS BOTÕES
 window.alterarStatusPedido = alterarStatusPedido;
+
+// ATUALIZAÇÃO AUTOMÁTICA A CADA 10 SEGUNDOS
+setInterval(() => {
+  const painel = $("admin-panel");
+
+  if (painel && !painel.classList.contains("hidden")) {
+    carregarPedidosAdmin();
+  }
+}, 10000);
+
+// FIM DOS CONTROLES DO PAINEL MASTER
+
+
 
 // ============================================
 // FIM DO BLOCO 15A
