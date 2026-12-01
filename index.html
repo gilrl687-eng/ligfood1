@@ -359,6 +359,46 @@ LIGFOOD — TELEFONE DO CLIENTE
 
   </section>
 
+<!-- ========================================= -->
+<!-- BLOCO — CAIXA PARA CRIAR NOVA SENHA -->
+<!-- ========================================= -->
+
+<section id="nova-senha-area" class="panel hidden">
+  <h2>🔐 Criar nova senha</h2>
+
+  <label for="nova-senha">Nova senha</label>
+  <input
+    id="nova-senha"
+    type="password"
+    placeholder="Digite sua nova senha"
+  >
+  <button type="button" onclick="alternarVisibilidadeSenha('nova-senha', this)">
+    Visualizar senha
+  </button>
+
+  <label for="confirmar-senha">Confirmar nova senha</label>
+  <input
+    id="confirmar-senha"
+    type="password"
+    placeholder="Digite novamente sua senha"
+  >
+  <button type="button" onclick="alternarVisibilidadeSenha('confirmar-senha', this)">
+    Visualizar senha
+  </button>
+
+  <button type="button" onclick="salvarNovaSenhaLigfood()">
+    Salvar nova senha
+  </button>
+
+  <p id="nova-senha-mensagem"></p>
+</section>
+
+<!-- ========================================= -->
+<!-- FIM DA CAIXA DE NOVA SENHA -->
+<!-- ========================================= -->
+
+
+  
   <!-- ====================================== -->
   <!-- BLOCO 8 — MOSTRAR ERROS JAVASCRIPT -->
   <!-- ====================================== -->
