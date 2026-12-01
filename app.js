@@ -765,3 +765,35 @@ console.log("LIGFOOD APP.JS CARREGOU");
 // ============================================
 // FIM DO TESTE
 // ============================================
+
+
+// ============================================
+// TESTE — IDENTIFICAR CAMPO QUE ESTÁ FALTANDO
+// ============================================
+
+const camposTeste = [
+  "delivery_address",
+  "payment",
+  "notes",
+  "perKm",
+  "minimum",
+  "distance",
+  "discount",
+  "promoRestaurant",
+  "cart",
+  "totals"
+];
+
+const faltando = camposTeste.filter(
+  id => !document.getElementById(id)
+);
+
+if (faltando.length > 0) {
+  alert("CAMPOS NÃO ENCONTRADOS: " + faltando.join(", "));
+} else {
+  alert("TESTE OK: todos os campos foram encontrados!");
+}
+
+// ============================================
+// FIM DO TESTE
+// ============================================
