@@ -394,7 +394,7 @@ $("checkout").onclick = async () => {
   // ENVIAR PEDIDO PARA O SUPABASE
   const { error } = await db.from("orders").insert([{
     order_number: order.id,
-    address: order.address,
+    delivery_address: order.address,
     items: order.items,
     subtotal: order.subtotal,
     discount: order.discount,
