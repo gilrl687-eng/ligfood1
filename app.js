@@ -446,6 +446,18 @@ $("checkout").onclick = async () => {
     settings.perKm * settings.distance
   );
 
+
+
+// TESTE — CONFERIR CAMPOS DO PEDIDO
+alert("Endereço: " + $("delivery_address").value);
+alert("Pagamento: " + $("payment").value);
+alert("Observações: " + $("notes").value);
+
+
+
+
+
+  
   // MONTAR PEDIDO
   const order = {
     id: "LF" + Date.now(),
@@ -455,7 +467,6 @@ $("checkout").onclick = async () => {
     discount: disc,
     deliveryFee: fee,
     total: sub - disc + fee,
-    
     payment: $("payment").value,
     notes: $("notes").value
   };
