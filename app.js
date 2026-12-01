@@ -52,22 +52,7 @@ async function carregarLigfood() {
     return;
   }
 
-  // ORGANIZAR PRODUTOS POR RESTAURANTE
-  seed = restaurantes.map(restaurante => ({
-    id: restaurante.id,
-    name: restaurante.name,
-    products: produtos
-      .filter(produto => produto.restaurant_id === restaurante.id)
-      .map(produto => ({
-        id: produto.id,
-        name: produto.name,
-        price: Number(produto.price)
-      }))
-  }));
-
-  console.log("LIGFOOD carregado:", seed);
-  return seed;
-}
+  /
 
 // ============================================
 // FIM DO BLOCO 2
@@ -92,7 +77,35 @@ db.from("restaurants")
 // FIM DO BLOCO 3
 // ============================================
 
+// ============================================
+// INÍCIO - ORGANIZAR RESTAURANTES E PRODUTOS
+// ============================================
 
+seed = restaurantes.map(restaurante => ({
+  id: restaurante.id,
+  name: restaurante.name,
+  desc: restaurante.description || "Restaurante parceiro",
+  cat: restaurante.category || "Geral",
+  emoji: restaurante.emoji || "🍔",
+  open: restaurante.open ?? true,
+
+  // Produtos vinculados ao restaurante
+  products: produtos
+    .filter(produto => produto.restaurant_id === restaurante.id)
+    .map(produto => ({
+      id: produto.id,
+      name: produto.name,
+      price: Number(produto.price)
+    }))
+}));
+
+// ============================================
+// FIM - ORGANIZAR RESTAURANTES E PRODUTOS
+// ============================================
+
+console.log("LIGFOOD carregado:", seed);
+return seed;
+}
 
 let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
 let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
