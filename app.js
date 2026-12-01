@@ -247,3 +247,9 @@ carregarLigfood().then(() => {
 // FIM DO BLOCO 5
 // ============================================
 console.log("LIGFOOD APP.JS CARREGOU");
+
+
+
+
+// TESTE - MOSTRAR OS DADOS RECEBIDOS
+console.log("DADOS ORIGINAIS DO RESTAURANTE:", restaurantes);
