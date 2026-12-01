@@ -212,7 +212,7 @@ $("checkout").onclick = async () => {
   // MONTAR PEDIDO
   let order = {
     id: "LF" + Date.now(),
-    address: address,
+    delivery_address: address,
     items: cart,
     subtotal: sub,
     discount: disc,
