@@ -476,7 +476,7 @@ alert("Observações: " + $("notes").value);
     .from("orders")
     .insert([{
       order_number: order.id,  //id do restsurante do carrinho
-      custumer_name: $("customer_name").value.trim(),// nome do cliente
+      customer_name: $("customer_name").value.trim(),// nome do cliente
       customer_phone: $("customer_phone").value.trim(),
       restaurant_id: cart[0].restaurantId,// telefone cliente
       delivery_address: order.address,
