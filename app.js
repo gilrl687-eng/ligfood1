@@ -714,7 +714,7 @@ window.recuperarSenhaLigfood = recuperarSenhaLigfood;
 // ============================================
 
 // COLOQUE AQUI O E-MAIL DA SUA CONTA ADMINISTRADORA
-const ADMIN_EMAIL = "SEU_EMAIL_ADMIN@EXEMPLO.COM";
+const ADMIN_EMAIL = "gilrl687@gmail.com";
 
 // STATUS E NOMES PARA EXIBIR NO PAINEL
 const statusNomes = {
