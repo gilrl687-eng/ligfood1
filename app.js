@@ -89,17 +89,18 @@ seed = restaurantes.map(restaurante => ({
   emoji: restaurante.emoji || "🍔",
   open: restaurante.open ?? true,
 
-  // Produtos vinculados ao restaurante
-  products: produtos
-    .filter(produto => produto.restaurant_id === restaurante.id)
-    // INÍCIO — DADOS DO PRODUTO
-.map(produto => ({
-  id: produto.id,
-  name: produto.name,
-  desc: produto.description || "Produto disponível",
-  price: Number(produto.price)
-}))
-// FIM — DADOS DO PRODUTO
+  // INÍCIO — PRODUTOS VINCULADOS AO RESTAURANTE
+open: restaurante.open ?? true,
+
+products: produtos
+  .filter(produto => produto.restaurant_id === restaurante.id)
+  .map(produto => ({
+    id: produto.id,
+    name: produto.name,
+    desc: produto.description || "Produto disponível",
+    price: Number(produto.price)
+  }))
+// FIM — PRODUTOS VINCULADOS AO RESTAURANTE
 }));
 
 // ============================================
