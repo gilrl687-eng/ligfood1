@@ -1,3 +1,4 @@
+
 4
 // ============================================
 // LIGFOOD — APP.JS
@@ -765,6 +766,89 @@ async function verificarAdminLigfood() {
   }
 }
 
+
+// ============================================
+// LIGFOOD — SISTEMA DE ALERTA SONORO
+// Alarme repetitivo para pedidos novos
+// ============================================
+
+let audioContextAdmin = null;
+let somAdminAtivado = false;
+let intervaloAlarmeAdmin = null;
+let pedidosConhecidosAdmin = null;
+
+// EMITIR UM SOM DE ALERTA
+function emitirBipAdmin(frequencia) {
+  if (!audioContextAdmin) return;
+
+  const oscilador = audioContextAdmin.createOscillator();
+  const volume = audioContextAdmin.createGain();
+
+  oscilador.type = "square";
+  oscilador.frequency.value = frequencia;
+
+  volume.gain.setValueAtTime(0.18, audioContextAdmin.currentTime);
+  volume.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioContextAdmin.currentTime + 0.25
+  );
+
+  oscilador.connect(volume);
+  volume.connect(audioContextAdmin.destination);
+
+  oscilador.start();
+  oscilador.stop(audioContextAdmin.currentTime + 0.25);
+}
+
+// INICIAR ALARME REPETITIVO
+function iniciarAlarmeAdmin() {
+  if (!somAdminAtivado || intervaloAlarmeAdmin) return;
+
+  let tom = 0;
+
+  intervaloAlarmeAdmin = setInterval(() => {
+    emitirBipAdmin(tom % 2 === 0 ? 880 : 1100);
+    tom++;
+  }, 450);
+}
+
+// PARAR ALARME
+function pararAlarmeAdmin() {
+  if (intervaloAlarmeAdmin) {
+    clearInterval(intervaloAlarmeAdmin);
+    intervaloAlarmeAdmin = null;
+  }
+}
+
+// ATIVAR SOM PELO BOTÃO
+$("admin-sound").onclick = async function() {
+  const AudioContextAdmin =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextAdmin) {
+    alert("Seu navegador não suporta o alerta sonoro.");
+    return;
+  }
+
+  if (!audioContextAdmin) {
+    audioContextAdmin = new AudioContextAdmin();
+  }
+
+  await audioContextAdmin.resume();
+
+  somAdminAtivado = true;
+
+  emitirBipAdmin(880);
+
+  $("admin-sound").textContent = "🔔 Alerta sonoro ativado";
+};
+
+// BOTÃO PARAR ALARME
+$("admin-stop-sound").onclick = pararAlarmeAdmin;
+
+// FIM DO SISTEMA DE ALERTA SONORO
+
+
 // CARREGAR PEDIDOS DO SUPABASE
 async function carregarPedidosAdmin() {
 
@@ -802,6 +886,31 @@ async function carregarPedidosAdmin() {
   $("admin-delivered").textContent =
     todos.filter(p => p.status === "delivered").length;
 
+
+// ============================================
+// DETECTAR PEDIDOS NOVOS
+// Não alerta os pedidos antigos na primeira carga
+// ============================================
+
+if (pedidosConhecidosAdmin === null) {
+  pedidosConhecidosAdmin = new Set(
+    todos.map(p => String(p.id))
+  );
+} else {
+  const pedidosNovos = todos.filter(
+    p => !pedidosConhecidosAdmin.has(String(p.id))
+  );
+
+  if (pedidosNovos.length > 0) {
+    iniciarAlarmeAdmin();
+  }
+
+  todos.forEach(p => {
+    pedidosConhecidosAdmin.add(String(p.id));
+  });
+}
+
+// FIM DA DETECÇÃO DE PEDIDOS NOVOS
 
 // ============================================
 // LIGFOOD — CONTADORES A CAMINHO E CANCELADOS
