@@ -228,7 +228,7 @@ $("checkout").onclick = async () => {
     .from("orders")
     .insert([{
       order_number: order.id,
-      delivery_address: order.address,
+      delivery_address: order.delivery_address,
       items: order.items,
       subtotal: order.subtotal,
       discount: order.discount,
