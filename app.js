@@ -85,7 +85,7 @@ seed = restaurantes.map(restaurante => ({
   id: restaurante.id,
   name: restaurante.name,
   desc: restaurante.description || "Restaurante parceiro",
-  cat: restaurante.category || "Geral",
+  cat:  "Geral",
   emoji: restaurante.emoji || "🍔",
   open: restaurante.open ?? true,
 
