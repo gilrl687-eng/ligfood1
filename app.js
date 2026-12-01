@@ -3,10 +3,14 @@ const SUPABASE_URL = "https://ryszmumxctwqlrhiiqsl.supabase.co"
 const SUPABASE_KEY = "sb_publishable_vQjFY_szXjatWQwXMM5t9Q_IkglTXYm"
 window.ligfoodTeste = "LIGFOOD_SUPABASE_TESTE";
 console.log("SUPABASE CDN:", window.supabase);
+
+
+
 // ============================================
 // LIGFOOD - BLOCO 1
-// FUNÇÃO: CONECTAR AO BANCO DE DADOS SUPABASE
+// FUNÇÃO: CONECTAR AO SUPABASE
 // ============================================
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -17,44 +21,41 @@ const db = window.supabase.createClient(
 // ============================================
 
 
-
 // ============================================
 // LIGFOOD - BLOCO 2
-// FUNÇÃO: CARREGAR RESTAURANTES E PRODUTOS
-// Busca os dados no Supabase e organiza por restaurante
+// FUNÇÃO: ARMAZENAR RESTAURANTES E PRODUTOS
 // ============================================
 
 let seed = [];
 
+// ============================================
+// INÍCIO: CARREGAR DADOS DO SUPABASE
+// ============================================
+
 async function carregarLigfood() {
 
-  // INÍCIO: BUSCAR RESTAURANTES
+  // BUSCAR RESTAURANTES
   const { data: restaurantes, error: erroRestaurantes } =
     await db.from("restaurants").select("*");
 
   if (erroRestaurantes) {
-    console.error("Erro ao carregar restaurantes:", erroRestaurantes.message);
+    console.error("Erro nos restaurantes:", erroRestaurantes.message);
     return;
   }
-  // FIM: BUSCAR RESTAURANTES
 
-
-  // INÍCIO: BUSCAR PRODUTOS
+  // BUSCAR PRODUTOS
   const { data: produtos, error: erroProdutos } =
     await db.from("products").select("*");
 
   if (erroProdutos) {
-    console.error("Erro ao carregar produtos:", erroProdutos.message);
+    console.error("Erro nos produtos:", erroProdutos.message);
     return;
   }
-  // FIM: BUSCAR PRODUTOS
 
-
-  // INÍCIO: ORGANIZAR RESTAURANTES E PRODUTOS
+  // ORGANIZAR PRODUTOS POR RESTAURANTE
   seed = restaurantes.map(restaurante => ({
     id: restaurante.id,
     name: restaurante.name,
-
     products: produtos
       .filter(produto => produto.restaurant_id === restaurante.id)
       .map(produto => ({
@@ -63,20 +64,19 @@ async function carregarLigfood() {
         price: Number(produto.price)
       }))
   }));
-  // FIM: ORGANIZAR DADOS
 
-
-  // MOSTRAR RESULTADO NO CONSOLE
   console.log("LIGFOOD carregado:", seed);
 
+  return seed;
 }
 
-// INÍCIO: EXECUTAR CARREGAMENTO
-carregarLigfood();
-// FIM: EXECUTAR CARREGAMENTO
+// ============================================
+// FIM DO BLOCO 2
+// ============================================
+
 
 // ============================================
-// FIM DO BLOCO 2 - LIGFOOD
+// BLOCO 3 - TESTAR CONEXÃO
 // ============================================
 
 db.from("restaurants")
@@ -89,47 +89,21 @@ db.from("restaurants")
     }
   });
 
+// ============================================
+// FIM DO BLOCO 3
+// ============================================
 
-let seed = [];
 
-async function carregarLigfood() {
-  const { data: restaurantes, error: erroRestaurantes } =
-    await db.from("restaurants").select("*");
-
-  if (erroRestaurantes) {
-    console.error("Erro ao carregar restaurantes:", erroRestaurantes.message);
-    return;
-  }
-
-  const { data: produtos, error: erroProdutos } =
-    await db.from("products").select("*");
-
-  if (erroProdutos) {
-    console.error("Erro ao carregar produtos:", erroProdutos.message);
-    return;
-  }
-
-  seed = restaurantes.map(restaurante => ({
-    id: restaurante.id,
-    name: restaurante.name,
-    products: produtos
-      .filter(produto => produto.restaurant_id === restaurante.id)
-      .map(produto => ({
-        id: produto.id,
-        name: produto.name,
-        price: Number(produto.price)
-      }))
-  }));
-
-  console.log("LIGFOOD carregado:", seed);
-}
+// ============================================
+// BLOCO 4 - INICIAR CARREGAMENTO
+// ============================================
 
 carregarLigfood();
 
+// ============================================
+// FIM DO BLOCO 4
+// ============================================
 
-
-
-{
 let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
 let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
 let settings=JSON.parse(localStorage.lfSettings||'{"perKm":2,"minimum":5,"distance":3,"promoRestaurant":1,"discount":5}');
