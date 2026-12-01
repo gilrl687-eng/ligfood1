@@ -52,7 +52,7 @@ async function carregarLigfood() {
     return;
   }
 
-  /
+  
 
 // ============================================
 // FIM DO BLOCO 2
