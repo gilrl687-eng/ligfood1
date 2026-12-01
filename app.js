@@ -802,6 +802,22 @@ async function carregarPedidosAdmin() {
   $("admin-delivered").textContent =
     todos.filter(p => p.status === "delivered").length;
 
+
+// ============================================
+// LIGFOOD — CONTADORES A CAMINHO E CANCELADOS
+// Conta os pedidos conforme o status
+// ============================================
+
+$("admin-out-for-delivery").textContent =
+  todos.filter(p => p.status === "out_for_delivery").length;
+
+$("admin-cancelled").textContent =
+  todos.filter(p => p.status === "cancelled").length;
+
+// FIM DOS NOVOS CONTADORES
+
+  
+
   // APLICAR FILTRO
   const filtro = $("admin-filter").value;
 
