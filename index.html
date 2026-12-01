@@ -1,49 +1,301 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f36b21"><link rel="manifest" href="manifest.json">
-<title>LIGFOOD</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f36b21">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+
+  <title>LIGFOOD</title>
 </head>
+
 <body>
-<header><div class="brand">🍔 LIGFOOD</div><select id="lang" aria-label="Idioma"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option></select></header>
-<section class="hero"><h1 id="welcome">Peça fácil. Receba rápido.</h1><p>Restaurantes e ofertas perto de você.</p><label for="address">Endereço de entrega</label><input id="address" placeholder="Rua, número, bairro e cidade"><button id="saveAddress">Salvar endereço</button></section>
-<main>
-<div class="toolbar"><input id="search" placeholder="Buscar restaurante ou produto..."><select id="category"><option value="">Todas as categorias</option><option>Lanches</option><option>Pizza</option><option>Marmita</option><option>Bebidas</option></select></div>
-<h2>Restaurantes</h2><div id="restaurants" class="cards"></div>
-<section id="menu" class="panel hidden"><button id="back">← Voltar</button><h2 id="menuTitle"></h2><div id="products" class="cards"></div></section>
-<section class="panel"><h2>Seu carrinho</h2><div id="cart"></div><div id="totals"></div><label>Observações do pedido</label><textarea id="notes" placeholder="Ex.: sem cebola"></textarea><label>Forma de pagamento</label><select id="payment"><option>Pix (combinar com o restaurante)</option><option>Dinheiro</option></select><div id="changeWrap" class="hidden"><label>Troco para quanto?</label><input id="change" placeholder="Ex.: R$ 50,00"></div><button id="checkout" class="primary">Finalizar pedido</button><p class="small">Demonstração: o pedido fica salvo somente neste aparelho. Para receber pedidos de clientes reais, conecte um banco de dados e publique o sistema.</p></section>
-<section class="panel"><h2>Painel de demonstração</h2><p>Área administrativa local para testar promoções e taxa. Não é protegida para uso real.</p><label>Taxa por km (R$)</label><input id="perKm" type="number" value="2" step=".5"><label>Taxa mínima (R$)</label><input id="minimum" type="number" value="5" step=".5"><label>Distância estimada em km (teste)</label><input id="distance" type="number" value="3" step=".5"><label>Desconto para restaurante selecionado (R$)</label><select id="promoRestaurant"></select><input id="discount" type="number" value="5" step=".5"><button id="saveSettings">Salvar configurações</button><button id="export">Exportar pedidos de teste (JSON)</button></section>
-</main><footer>LIGFOOD • Marketplace de delivery</footer>
 
-  <section id="login-area">
-  <h2>Entrar no LIGFOOD</h2>
+  <!-- ====================================== -->
+  <!-- BLOCO 1 — CABEÇALHO -->
+  <!-- ====================================== -->
 
-  <input id="email" type="email" placeholder="Seu e-mail">
+  <header>
+    <div class="brand">🍔 LIGFOOD</div>
 
-  <input id="senha" type="password" placeholder="Sua senha">
+    <select id="lang" aria-label="Idioma">
+      <option value="pt">Português</option>
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="it">Italiano</option>
+    </select>
+  </header>
 
-  <button onclick="entrarLigfood()">Entrar</button>
+  <!-- ====================================== -->
+  <!-- BLOCO 2 — ENDEREÇO DO CLIENTE -->
+  <!-- ====================================== -->
 
-  <button onclick="cadastrarLigfood()">Criar minha conta</button>
-<button onclick="recuperarSenhaLigfood()">Esqueci minha senha</button>
-  <p id="login-mensagem"></p>
+  <section class="hero">
+
+    <h1 id="welcome">Peça fácil. Receba rápido.</h1>
+
+    <p>Restaurantes e ofertas perto de você.</p>
+
+    <label for="delivery_address">
+      Endereço de entrega
+    </label>
+
+    <!-- IMPORTANTE: ID IGUAL AO JAVASCRIPT -->
+    <input
+      id="delivery_address"
+      type="text"
+      placeholder="Rua, número, bairro e cidade"
+    >
+
+    <button id="saveAddress">
+      Salvar endereço
+    </button>
+
   </section>
+
+  <!-- ====================================== -->
+  <!-- BLOCO 3 — RESTAURANTES -->
+  <!-- ====================================== -->
+
+  <main>
+
+    <div class="toolbar">
+
+      <input
+        id="search"
+        type="search"
+        placeholder="Buscar restaurante ou produto..."
+      >
+
+      <select id="category">
+        <option value="">Todas as categorias</option>
+        <option value="Geral">Geral</option>
+      </select>
+
+    </div>
+
+    <h2>Restaurantes</h2>
+
+    <div id="restaurants" class="cards"></div>
+
+    <!-- CARDÁPIO -->
+    <section id="menu" class="panel hidden">
+
+      <button id="back">← Voltar</button>
+
+      <h2 id="menuTitle"></h2>
+
+      <div id="products" class="cards"></div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- BLOCO 4 — CARRINHO E FINALIZAÇÃO -->
+    <!-- ====================================== -->
+
+    <section class="panel">
+
+      <h2>Seu carrinho</h2>
+
+      <div id="cart"></div>
+
+      <div id="totals"></div>
+
+      <label for="notes">
+        Observações do pedido
+      </label>
+
+      <textarea
+        id="notes"
+        placeholder="Ex.: sem cebola"
+      ></textarea>
+
+      <label for="payment">
+        Forma de pagamento
+      </label>
+
+      <select
+        id="payment"
+        onchange="document.getElementById('changeWrap').classList.toggle('hidden', this.value !== 'Dinheiro')"
+      >
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+
+      <!-- TROCO -->
+      <div id="changeWrap" class="hidden">
+
+        <label for="change">
+          Troco para quanto?
+        </label>
+
+        <input
+          id="change"
+          type="text"
+          placeholder="Ex.: R$ 50,00"
+        >
+
+      </div>
+
+      <button id="checkout" class="primary">
+        Finalizar pedido
+      </button>
+
+      <p class="small">
+        Seus pedidos são enviados para o sistema LIGFOOD.
+      </p>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- BLOCO 5 — CONFIGURAÇÕES -->
+    <!-- ====================================== -->
+
+    <section class="panel">
+
+      <h2>Painel de demonstração</h2>
+
+      <p>
+        Área administrativa local para testar promoções e taxas.
+      </p>
+
+      <label for="perKm">Taxa por km (R$)</label>
+
+      <input
+        id="perKm"
+        type="number"
+        value="2"
+        step="0.5"
+      >
+
+      <label for="minimum">Taxa mínima (R$)</label>
+
+      <input
+        id="minimum"
+        type="number"
+        value="5"
+        step="0.5"
+      >
+
+      <label for="distance">
+        Distância estimada em km (teste)
+      </label>
+
+      <input
+        id="distance"
+        type="number"
+        value="3"
+        step="0.5"
+      >
+
+      <label for="promoRestaurant">
+        Restaurante da promoção
+      </label>
+
+      <select id="promoRestaurant"></select>
+
+      <label for="discount">
+        Desconto (R$)
+      </label>
+
+      <input
+        id="discount"
+        type="number"
+        value="5"
+        step="0.5"
+      >
+
+      <button id="saveSettings">
+        Salvar configurações
+      </button>
+
+      <button id="export">
+        Exportar pedidos (JSON)
+      </button>
+
+    </section>
+
+  </main>
+
+  <!-- ====================================== -->
+  <!-- BLOCO 6 — RODAPÉ -->
+  <!-- ====================================== -->
+
+  <footer>
+    LIGFOOD • Marketplace de delivery
+  </footer>
+
+  <!-- ====================================== -->
+  <!-- BLOCO 7 — LOGIN E CADASTRO -->
+  <!-- ====================================== -->
+
+  <section id="login-area" class="panel">
+
+    <h2>Entrar no LIGFOOD</h2>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Seu e-mail"
+    >
+
+    <input
+      id="senha"
+      type="password"
+      placeholder="Sua senha"
+    >
+
+    <button onclick="entrarLigfood()">
+      Entrar
+    </button>
+
+    <button onclick="cadastrarLigfood()">
+      Criar minha conta
+    </button>
+
+    <button onclick="recuperarSenhaLigfood()">
+      Esqueci minha senha
+    </button>
+
+    <p id="login-mensagem"></p>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- BLOCO 8 — MOSTRAR ERROS JAVASCRIPT -->
+  <!-- ====================================== -->
+
   <script>
-window.addEventListener("error", function(e) {
-  const m = document.getElementById("login-mensagem");
-  if (m) m.textContent = "ERRO JAVASCRIPT: " + e.message;
-});
+    window.addEventListener("error", function(e) {
+
+      const mensagem =
+        document.getElementById("login-mensagem");
+
+      if (mensagem) {
+        mensagem.textContent =
+          "ERRO JAVASCRIPT: " + e.message;
+      }
+
+      console.error("Erro LIGFOOD:", e.message);
+    });
   </script>
+
+  <!-- ====================================== -->
+  <!-- BLOCO 9 — CONECTAR BIBLIOTECA SUPABASE -->
+  <!-- ====================================== -->
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
-<!-- LIGFOOD: carregar versão atualizada do aplicativo -->
-<script src="app.js?v=3"></script>
-  
- 
 
+  <!-- ====================================== -->
+  <!-- BLOCO 10 — CARREGAR JAVASCRIPT LIGFOOD -->
+  <!-- ====================================== -->
 
+  <script src="app.js?v=4"></script>
 
-  
-</body></html>
+</body>
+</html>
