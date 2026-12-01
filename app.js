@@ -115,7 +115,7 @@ let restaurants=JSON.parse(localStorage.lfRestaurants||"null")||seed;
 let cart=JSON.parse(localStorage.lfCart||"[]"), selected=null;
 let settings=JSON.parse(localStorage.lfSettings||'{"perKm":2,"minimum":5,"distance":3,"promoRestaurant":1,"discount":5}');
 let address=localStorage.lfAddress||"";
-$("address").value=address;
+$("delivery_address").value=address;
 function money(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function save(){localStorage.lfCart=JSON.stringify(cart);localStorage.lfRestaurants=JSON.stringify(restaurants);localStorage.lfSettings=JSON.stringify(settings)}
 function promo(id){return Number(settings.promoRestaurant)===id?Number(settings.discount)||0:0}
@@ -228,14 +228,14 @@ $("checkout").onclick = async () => {
     .from("orders")
     .insert([{
       order_number: order.id,
-      address: order.address,
+      delivery_address: order.address,
       items: order.items,
       subtotal: order.subtotal,
       discount: order.discount,
       delivery_fee: order.deliveryFee,
       total: order.total,
       payment: order.payment,
-      change_for: order.change,
+      
       notes: order.notes,
       status: "Recebido"
     }]);
