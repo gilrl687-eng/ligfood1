@@ -455,6 +455,10 @@ $("checkout").onclick = async () => {
     discount: disc,
     deliveryFee: fee,
     total: sub - disc + fee,
+    // TESTE — CONFERIR CAMPOS DO PEDIDO
+alert("Endereço: " + $("delivery_address").value);
+alert("Pagamento: " + $("payment").value);
+alert("Observações: " + $("notes").value);
     payment: $("payment").value,
     notes: $("notes").value
   };
