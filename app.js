@@ -446,17 +446,6 @@ $("checkout").onclick = async () => {
     settings.perKm * settings.distance
   );
 
-
-
-// TESTE — CONFERIR CAMPOS DO PEDIDO
-alert("Endereço: " + $("delivery_address").value);
-alert("Pagamento: " + $("payment").value);
-alert("Observações: " + $("notes").value);
-
-
-
-
-
   
   // MONTAR PEDIDO
   const order = {
