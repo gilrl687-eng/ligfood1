@@ -573,9 +573,175 @@ if (error) {
   };
 }
 
+
+
 // ============================================
-// FIM DO BLOCO 9
+// BLOCO 9 — ENVIAR PEDIDOS AO SUPABASE
 // ============================================
+
+if ($("checkout")) {
+
+  $("checkout").onclick = async () => {
+
+    if (!cart.length) {
+      return alert("Adicione produtos ao carrinho.");
+    }
+
+    address = $("delivery_address")
+      ? $("delivery_address").value.trim()
+      : "";
+
+    if (!address) {
+      return alert("Informe o endereço de entrega.");
+    }
+
+    const nome = $("customer_name")
+      ? $("customer_name").value.trim()
+      : "";
+
+    const telefone = $("customer_phone")
+      ? $("customer_phone").value.trim()
+      : "";
+
+    if (!nome || !telefone) {
+      return alert("Informe seu nome e telefone.");
+    }
+
+    // VERIFICAR LOGIN DO CLIENTE
+    const { data: authData, error: authError } =
+      await db.auth.getUser();
+
+    if (authError || !authData.user) {
+      return alert(
+        "Entre na sua conta antes de finalizar o pedido."
+      );
+    }
+
+    const usuario = authData.user;
+
+    // CALCULAR VALORES
+    const sub = cart.reduce(
+      (s, x) => s + Number(x.price) * Number(x.qty),
+      0
+    );
+
+    const disc = Math.min(
+      promo(cart[0].restaurantId),
+      sub
+    );
+
+    const fee = Math.max(
+      Number(settings.minimum),
+      Number(settings.perKm) * Number(settings.distance)
+    );
+
+    // EVITAR CLIQUES DUPLICADOS
+    const botao = $("checkout");
+    botao.disabled = true;
+
+    try {
+
+      // SALVAR NOME E TELEFONE NO PERFIL
+      const { data: perfil, error: perfilError } =
+        await db
+          .from("profiles")
+          .update({
+            name: nome,
+            phone: telefone
+          })
+          .eq("id", usuario.id)
+          .select("id")
+          .maybeSingle();
+
+      if (perfilError) {
+        throw new Error(
+          "Erro ao salvar perfil: " + perfilError.message
+        );
+      }
+
+      if (!perfil) {
+        throw new Error(
+          "Perfil do cliente não encontrado."
+        );
+      }
+
+      // MONTAR PEDIDO
+      const order = {
+        id: "LF" + Date.now(),
+        address: address,
+        items: cart,
+        subtotal: sub,
+        discount: disc,
+        deliveryFee: fee,
+        total: sub - disc + fee,
+        payment: $("payment")
+          ? $("payment").value
+          : "",
+        notes: $("notes")
+          ? $("notes").value.trim()
+          : ""
+      };
+
+      // ENVIAR PEDIDO COM ID REAL DO CLIENTE
+      const { error } = await db
+        .from("orders")
+        .insert([{
+          order_number: order.id,
+          customer_id: usuario.id,
+          customer_name: nome,
+          customer_phone: telefone,
+          restaurant_id: cart[0].restaurantId,
+          delivery_address: order.address,
+          items: order.items,
+          subtotal: order.subtotal,
+          discount: order.discount,
+          delivery_fee: order.deliveryFee,
+          total: order.total,
+          payment: order.payment,
+          notes: order.notes,
+          status: "pending"
+        }]);
+
+      if (error) {
+        throw new Error(
+          "Erro ao salvar pedido: " + error.message
+        );
+      }
+
+      // GUARDAR CÓPIA LOCAL
+      const orders = lerJSON("lfOrders", []);
+
+      orders.unshift(order);
+
+      localStorage.setItem(
+        "lfOrders",
+        JSON.stringify(orders)
+      );
+
+      // LIMPAR CARRINHO
+      alert(
+        "Pedido enviado com sucesso! Número: " + order.id
+      );
+
+      cart = [];
+
+      save();
+      renderCart();
+
+    } catch (erro) {
+
+      console.error("Erro no pedido:", erro);
+
+      alert(erro.message);
+
+    } finally {
+
+      botao.disabled = false;
+    }
+  };
+}
+
+
 
 
 // ============================================
