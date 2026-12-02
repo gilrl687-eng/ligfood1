@@ -1,5 +1,5 @@
 
-4
+
 // ============================================
 // LIGFOOD — APP.JS
 // FUNÇÃO: APLICATIVO DE DELIVERY
