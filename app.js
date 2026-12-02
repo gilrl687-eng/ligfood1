@@ -518,32 +518,31 @@ if ($("checkout")) {
     botao.disabled = true;
 
     try {
+// ENVIAR PEDIDO PARA O SUPABASE
+const { error } = await db
+  .from("orders")
+  .insert([{
+    order_number: order.id,
+    customer_name: nome,
+    customer_phone: telefone,
+    restaurant_id: cart[0].restaurantId,
+    delivery_address: order.address,
+    items: order.items,
+    subtotal: order.subtotal,
+    discount: order.discount,
+    delivery_fee: order.deliveryFee,
+    total: order.total,
+    payment: order.payment,
+    notes: order.notes,
+    status: "pending"
+  }]);
 
-      // ENVIAR PARA O SUPABASE
-      const { data, error } = await db
-        .from("orders")
-        .insert([{
-          order_number: order.id,
-          customer_name: nome,
-          customer_phone: telefone,
-          restaurant_id: cart[0].restaurantId,
-          delivery_address: order.address,
-          items: order.items,
-          subtotal: order.subtotal,
-          discount: order.discount,
-          delivery_fee: order.deliveryFee,
-          total: order.total,
-          payment: order.payment,
-          notes: order.notes,
-          status: "pending"
-        }])
-        .select();
-
-      if (error) {
-        console.error("Erro ao salvar pedido:", error);
-        alert("Erro ao salvar pedido: " + error.message);
-        return;
+if (error) {
+  console.error("Erro ao salvar pedido:", error);
+  alert("Erro ao salvar pedido: " + error.message);
+  return;
       }
+
 
       // GUARDAR CÓPIA LOCAL
       const orders = lerJSON("lfOrders", []);
